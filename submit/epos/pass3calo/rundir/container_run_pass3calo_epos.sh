@@ -69,7 +69,7 @@ root.exe -q -b  Fun4All_G4_Calo.C\($1,\"$2\",\"$3\",\"$4\",\"$cdbtag\",\"${11}\"
 
 [[ -f copyscript.sh ]] && sh copyscript.sh
 
-timedirname=/sphenix/sim/sim01/sphnxpro/mdc2/logs/epos/$7/pass3_mbdepd/timing.run${8}/${6}
+timedirname=/sphenix/sim/sim01/sphnxpro/mdc2/logs/epos/$7/pass3calo/timing.run${8}/${6}
 
 [ ! -d $timedirname ] && mkdir -p $timedirname
 
