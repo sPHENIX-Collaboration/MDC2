@@ -4,6 +4,7 @@
 #include <G4_Production.C>
 #include <Trkr_RecoInit.C>
 #include <Trkr_Reco.C>
+#include <SaveGitTags.C>
 
 #include <ffamodules/FlagHandler.h>
 #include <ffamodules/CDBInterface.h>
@@ -14,6 +15,7 @@
 #include <fun4all/Fun4AllServer.h>
 #include <fun4all/Fun4AllDstInputManager.h>
 #include <fun4all/Fun4AllDstOutputManager.h>
+#include <fun4all/Fun4AllUtils.h>
 
 #include <phool/PHRandomSeed.h>
 #include <phool/recoConsts.h>
@@ -26,22 +28,32 @@ R__LOAD_LIBRARY(libfun4allutils.so)
 //________________________________________________________________________________________________
 int Fun4All_G4_sPHENIX_jobC(
   const int nEvents = 0,
-  const int nSkipEvents = 0,
-  const std::string &inputFile1 = "DST_TRACKSEEDS_epos_0_153fm_50kHz_bkg_0_153fm-0000000006-00000.root",
-  const std::string &inputFile2 = "DST_CALO_CLUSTER_epos_0_153fm_50kHz_bkg_0_153fm-0000000006-00000.root",
-  const std::string &outputFile = "DST_TRACKS_epos_0_153fm_50kHz_bkg_0_153fm-0000000006-00000.root",
-  const std::string &outdir = "."
-  )
+  const std::string &inputFile0 = "DST_TRACKSEEDS_EPOS4_OO_200GeV_140kHz_bkg_EPOS4_OO_200GeV-0000000035-000000.root",
+  const std::string &inputFile1 = "DST_CALO_CLUSTER_EPOS4_OO_200GeV_140kHz_bkg_EPOS4_OO_200GeV-0000000035-000000.root",
+  const std::string &outputFile = "DST_TRACKS_EPOS4_OO_200GeV_140kHz_bkg_EPOS4_OO_200GeV-0000000035-000000.root",
+  const std::string &outdir = ".",
+  const std::string &pileup = "140kHz",
+  const std::string &system = "OO",
+  const std::string &cdbtag = "MDC2",
+  const std::string &gitcommit = "none")
 {
-
   // print inputs
   std::cout << "Fun4All_G4_sPHENIX_jobC - nEvents: " << nEvents << std::endl;
-  std::cout << "Fun4All_G4_sPHENIX_jobC - nSkipEvents: " << nSkipEvents << std::endl;
-  std::cout << "Fun4All_G4_sPHENIX_jobC - seed inputFile: " << inputFile1 << std::endl;
-  std::cout << "Fun4All_G4_sPHENIX_jobC - cluster inputFile: " << inputFile2 << std::endl;
+  std::cout << "Fun4All_G4_sPHENIX_jobC - seed inputFile: " << inputFile0 << std::endl;
+  std::cout << "Fun4All_G4_sPHENIX_jobC - cluster inputFile: " << inputFile1 << std::endl;
   std::cout << "Fun4All_G4_sPHENIX_jobC - outputFile: " << outputFile << std::endl;
 
   recoConsts *rc = recoConsts::instance();
+  if (gitcommit != "none")
+  {
+    SaveGitTags(gitcommit);
+  }
+  else
+  {
+    SaveGitTags();
+  }
+  std::pair<int, int> runseg = Fun4AllUtils::GetRunSegment(inputFile0);
+  int runnumber = runseg.first;
 
   //===============
   // conditions DB flags
@@ -50,13 +62,16 @@ int Fun4All_G4_sPHENIX_jobC(
   // tag
   rc->set_StringFlag("CDB_GLOBALTAG",CDB::global_tag);
   // 64 bit timestamp
-  rc->set_uint64Flag("TIMESTAMP",CDB::timestamp);
+  rc->set_uint64Flag("TIMESTAMP",runnumber);
 
   // set up production relatedstuff
   Enable::PRODUCTION = true;
   Enable::DSTOUT = true;
   DstOut::OutputDir = outdir;
   DstOut::OutputFile = outputFile;
+
+  // set streaming tracking mode
+  TRACKING::streaming_mode = true;
 
   // central tracking
   Enable::MVTX = true;
@@ -70,8 +85,10 @@ int Fun4All_G4_sPHENIX_jobC(
   G4TPC::ENABLE_TIME_ORDERED_DISTORTIONS = false;
 
   /* distortion corrections */
-  G4TPC::ENABLE_CORRECTIONS = false;
-  G4TPC::correction_filename = string(getenv("CALIBRATIONROOT")) + "/distortion_maps/distortion_corrections_empty.root";
+  G4TPC::ENABLE_STATIC_CORRECTIONS = false;
+  G4TPC::ENABLE_AVERAGE_CORRECTIONS = false;
+  G4TPC::static_correction_filename = std::string(getenv("CALIBRATIONROOT")) + "/distortion_maps/distortion_corrections_empty.root";
+  G4TPC::average_correction_filename = std::string(getenv("CALIBRATIONROOT")) + "/distortion_maps/distortion_corrections_empty.root";
   
   // tracking configuration
   G4TRACKING::use_full_truth_track_seeding = false;
@@ -99,10 +116,10 @@ int Fun4All_G4_sPHENIX_jobC(
 
   // input manager
   auto in = new Fun4AllDstInputManager("DSTin1");
-  in->fileopen(inputFile1);
+  in->fileopen(inputFile0);
   se->registerInputManager(in);
   in = new Fun4AllDstInputManager("DSTin2");
-  in->fileopen(inputFile2);
+  in->fileopen(inputFile1);
   se->registerInputManager(in);
 
   if (Enable::PRODUCTION)
@@ -121,10 +138,6 @@ int Fun4All_G4_sPHENIX_jobC(
   out->AddNode("SvtxTrackMap");
   out->AddNode("SvtxVertexMap");
   se->registerOutputManager(out);
-
-  // skip events if any specified
-  if( nSkipEvents > 0 )
-  { se->skip( nSkipEvents ); }
 
   // process events
   se->run(nEvents);

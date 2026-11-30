@@ -79,6 +79,7 @@ if (! -f "outdir.txt")
 my $outdir = `cat outdir.txt`;
 chomp $outdir;
 $outdir =~ s|/([^/]+)$|/$system/$1|; #wedge the $system before the dst type
+$outdir = sprintf("%s/run%04d/%s",$outdir,$runnumber,lc $pileup);
 if (! -d $outdir)
 {
   mkpath($outdir);
