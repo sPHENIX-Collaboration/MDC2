@@ -123,7 +123,7 @@ foreach my $segment (sort { $a <=> $b } keys %trkhash)
     {
 	my $runnumber = int($2);
 	my $segment = int($3);
-	my $outfilename = sprintf("DST_TRACKS_%s%010d-%06d.root",$outfilelike,$runnumber,$segment);
+	my $outfilename = sprintf("DST_GLOBAL_%s%010d-%06d.root",$outfilelike,$runnumber,$segment);
 	$chkfile->execute($outfilename);
 	if ($chkfile->rows > 0)
 	{
