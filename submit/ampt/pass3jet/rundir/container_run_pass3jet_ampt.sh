@@ -64,12 +64,12 @@ sequence=$(printf "%06d" $9)
 
 filename=timing
 
-echo running root.exe -q -b Fun4All_G4_sPHENIX_jobA.C\($1,\"$2\",\"$3\",\"$4\",\"$cdbtag\"\"${10}\"\)
-root.exe -q -b  Fun4All_G4_sPHENIX_jobA.C\($1,\"$2\",\"$3\",\"$4\",\"$cdbtag\",\"${10}\"\)
+echo running root.exe -q -b Fun4All_G4_Jets.C\($1,\"$2\",\"$3\",\"$4\",\"$cdbtag\"\"${10}\"\)
+root.exe -q -b Fun4All_G4_Jets.C\($1,\"$2\",\"$3\",\"$4\",\"$cdbtag\",\"${10}\"\)
 
 [[ -f copyscript.sh ]] && sh copyscript.sh
 
-timedirname=/sphenix/sim/sim01/sphnxpro/mdc2/logs/ampt/$7/pass4_jobA/timing.run${8}/${6}
+timedirname=/sphenix/sim/sim01/sphnxpro/mdc2/logs/ampt/$7/pass3jet/timing.run${8}/${6}
 
 [ ! -d $timedirname ] && mkdir -p $timedirname
 
