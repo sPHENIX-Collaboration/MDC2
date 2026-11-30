@@ -2,6 +2,7 @@
 
 #include <G4_Global.C>
 #include <G4_Production.C>
+#include <SaveGitTags.C>
 
 #include <ffamodules/CDBInterface.h>
 #include <ffamodules/FlagHandler.h>
@@ -9,6 +10,7 @@
 #include <fun4all/Fun4AllDstInputManager.h>
 #include <fun4all/Fun4AllDstOutputManager.h>
 #include <fun4all/Fun4AllServer.h>
+#include <fun4all/Fun4AllUtils.h>
 #include <fun4all/SubsysReco.h>
 
 #include <phool/PHRandomSeed.h>
@@ -16,26 +18,39 @@
 
 R__LOAD_LIBRARY(libffamodules.so)
 R__LOAD_LIBRARY(libfun4all.so)
+R__LOAD_LIBRARY(libfun4allutils.so)
 
 //________________________________________________________________________________________________
 int Fun4All_G4_Global(
-    const int nEvents = 0,
-    const std::string &inputFile1 = "DST_TRACKS_ampt_0_20fm_50kHz_bkg_0_20fm-0000000010-00000.root",
-    const std::string &inputFile2 = "DST_MBD_EPD_ampt_0_20fm_50kHz_bkg_0_20fm-0000000010-00000.root",
-    const std::string &outputFile = "DST_GLOBAL_ampt_0_20fm_50kHz_bkg_0_20fm-0000000010-00000.root",
-    const std::string &outdir = ".")
+  const int nEvents = 0,
+  const std::string &inputFile0 = "DST_TRACKS_AMPT_OO_200GeV_140kHz_bkg_AMPT_OO_200GeV-0000000035-000000.root",
+  const std::string &inputFile1 = "DST_MBD_EPD_AMPT_OO_200GeV_140kHz_bkg_AMPT_OO_200GeV-0000000035-000000.root",
+  const std::string &outputFile = "DST_GLOBAL_AMPT_OO_200GeV_140kHz_bkg_AMPT_OO_200GeV-0000000035-000000.root",
+  const std::string &outdir = ".",
+  const std::string &cdbtag = "MDC2",
+  const std::string &gitcommit = "none")
 {
   gSystem->Load("libg4dst.so");
   recoConsts *rc = recoConsts::instance();
+  if (gitcommit != "none")
+  {
+    SaveGitTags(gitcommit);
+  }
+  else
+  {
+    SaveGitTags();
+  }
+  std::pair<int, int> runseg = Fun4AllUtils::GetRunSegment(inputFile0);
+  int runnumber = runseg.first;
 
   //===============
   // conditions DB flags
   //===============
   Enable::CDB = true;
   // tag
-  rc->set_StringFlag("CDB_GLOBALTAG", CDB::global_tag);
+  rc->set_StringFlag("CDB_GLOBALTAG", cdbtag);
   // 64 bit timestamp
-  rc->set_uint64Flag("TIMESTAMP", CDB::timestamp);
+  rc->set_uint64Flag("TIMESTAMP",runnumber);
 
   // set up production relatedstuff
   Enable::PRODUCTION = true;
@@ -47,7 +62,7 @@ int Fun4All_G4_Global(
   Enable::GLOBAL_RECO = true;
 
   // server
-  auto se = Fun4AllServer::instance();
+  auto *se = Fun4AllServer::instance();
   se->Verbosity(1);
 
   // make sure to printout random seeds for reproducibility
@@ -59,11 +74,11 @@ int Fun4All_G4_Global(
   Global_Reco();
 
   // input manager
-  auto in = new Fun4AllDstInputManager("DSTin1");
-  in->fileopen(inputFile1);
+  auto *in = new Fun4AllDstInputManager("DSTin1");
+  in->fileopen(inputFile0);
   se->registerInputManager(in);
   in = new Fun4AllDstInputManager("DSTin2");
-  in->fileopen(inputFile2);
+  in->fileopen(inputFile1);
   se->registerInputManager(in);
 
   if (Enable::PRODUCTION)
@@ -71,7 +86,7 @@ int Fun4All_G4_Global(
     Production_CreateOutputDir();
   }
   // output manager
-  auto out = new Fun4AllDstOutputManager("DSTOUT", outputFile);
+  auto *out = new Fun4AllDstOutputManager("DSTOUT", outputFile);
   out->AddNode("Sync");
   out->AddNode("EventHeader");
   out->AddNode("MbdPmtContainer");
