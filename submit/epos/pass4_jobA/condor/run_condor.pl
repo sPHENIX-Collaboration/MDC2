@@ -12,7 +12,7 @@ my $test;
 GetOptions("memory:s" => \$memory, "overwrite"=>\$overwrite, "test"=>\$test);
 if ($#ARGV < 8)
 {
-    print "usage: run_condor.pl <events> <calo infile> <outfile> <outdir> <build> <pileup> <system> <runnumber> <sequence>\n";
+    print "usage: run_condor.pl <events> <trkr hit infile> <outfile> <outdir> <build> <pileup> <system> <runnumber> <sequence>\n";
     print "options:\n";
     print "-test: testmode - no condor submission\n";
     exit(-2);
@@ -44,7 +44,7 @@ if (! -d $logdir)
 {
   mkpath($logdir);
 }
-my $condorlogdir = sprintf("/tmp/epos/pass3calo/%s/run%d/%s",$system,$runnumber,$pileup);
+my $condorlogdir = sprintf("/tmp/epos/pass4_jobA/%s/run%d/%s",$system,$runnumber,$pileup);
 if (! -d $condorlogdir)
 {
   mkpath($condorlogdir);
