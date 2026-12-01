@@ -85,7 +85,7 @@ if (! -d $outdir)
 }
 
 my %g4hithash = ();
-my %clusterhash = ();
+my %seedhash = ();
 my %truthhash = ();
 my %trackhash = ();
 
@@ -95,13 +95,13 @@ my $dbh = DBI->connect("dbi:ODBC:FileCatalog","phnxrc") || die $DBI::errstr;
 $dbh->{LongReadLen}=2000; # full file paths need to fit in here
 my $chkfile = $dbh->prepare("select lfn from files where lfn=?") || die $DBI::errstr;
 
-my $getg4hitfiles = $dbh->prepare("select filename,segment from datasets where dsttype = 'DST_TRKR_G4HIT' and filename like '%$outfilelike%' and runnumber = $runnumber") || die $DBI::errstr;
+my $getg4hitfiles = $dbh->prepare("select filename,segment from datasets where runnumber = $runnumber and dsttype = 'DST_TRKR_G4HIT' and filename like '%$outfilelike%'") || die $DBI::errstr;
 
-my $getclusterfiles = $dbh->prepare("select filename,segment from datasets where dsttype = 'DST_TRACKSEEDS' and filename like '%$outfilelike%' and runnumber = $runnumber");
+my $getseedfiles = $dbh->prepare("select filename,segment from datasets where runnumber = $runnumber and dsttype = 'DST_TRACKSEEDS' and filename like '%$outfilelike%'");
 
-my $gettrackfiles = $dbh->prepare("select filename,segment from datasets where dsttype = 'DST_TRACKS' and filename like '%$outfilelike%' and runnumber = $runnumber");
+my $gettrackfiles = $dbh->prepare("select filename,segment from datasets where runnumber = $runnumber and dsttype = 'DST_TRACKS' and filename like '%$outfilelike%'");
 
-my $gettruthfiles = $dbh->prepare("select filename,segment from datasets where dsttype = 'DST_TRUTH' and filename like '%$outfilelike%' and runnumber = $runnumber");
+my $gettruthfiles = $dbh->prepare("select filename,segment from datasets where runnumber = $runnumber and dsttype = 'DST_TRUTH' and filename like '%$outfilelike%'");
 
 my $nsubmit = 0;
 $getg4hitfiles->execute() || die $DBI::errstr;
@@ -112,13 +112,13 @@ while (my @res = $getg4hitfiles->fetchrow_array())
 }
 $getg4hitfiles->finish();
 
-$getclusterfiles->execute() || die $DBI::errstr;
-my $ncluster = $getclusterfiles->rows;
-while (my @res = $getclusterfiles->fetchrow_array())
+$getseedfiles->execute() || die $DBI::errstr;
+my $ncluster = $getseedfiles->rows;
+while (my @res = $getseedfiles->fetchrow_array())
 {
-	$clusterhash{sprintf("%06d",$res[1])} = $res[0];
+	$seedhash{sprintf("%06d",$res[1])} = $res[0];
 }
-$getclusterfiles->finish();
+$getseedfiles->finish();
 
 $gettrackfiles->execute() || die $DBI::errstr;
 my $ntracks = $gettrackfiles->rows;
@@ -143,7 +143,7 @@ foreach my $segment (sort { $a <=> $b } keys %trackhash)
     {
 	next;
     }
-    if (! exists $clusterhash{$segment})
+    if (! exists $seedhash{$segment})
     {
 	next;
     }
@@ -169,9 +169,8 @@ foreach my $segment (sort { $a <=> $b } keys %trackhash)
 	{
 	    $tstflag="--test";
 	}
-	my $subcmd = sprintf("perl run_condor.pl %d %s %s %s %s %s %s %s %s %s %s %d %d %s", $outevents, $lfn, $g4hithash{sprintf("%05d",$segment)}, $clusterhash{sprintf("%06d",$segment)}, $trackhash{sprintf("%05d",$segment)}, $truthhash{sprintf("%05d",$segment)}, $outfilename, $outdir, $build, $pileup, $system, $runnumber, $segment, $tstflag);
+	my $subcmd = sprintf("perl run_condor.pl %d %s %s %s %s %s %s %s %s %s %d %d %s", $outevents, $g4hithash{sprintf("%06d",$segment)}, $seedhash{sprintf("%06d",$segment)}, $trackhash{sprintf("%06d",$segment)}, $truthhash{sprintf("%06d",$segment)}, $outfilename, $outdir, $build, $pileup, $system, $runnumber, $segment, $tstflag);
 	print "cmd: $subcmd\n";
-	die;
 	system($subcmd);
 	my $exit_value  = $? >> 8;
 	if ($exit_value != 0)

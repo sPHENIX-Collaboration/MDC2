@@ -28,13 +28,15 @@ my $executable = sprintf("%s/run_pass5_truthreco_ampt.sh",$rundir);
 my $nevents = $ARGV[0];
 my $infile0 = $ARGV[1];
 my $infile1 = $ARGV[2];
-my $dstoutfile = $ARGV[3];
-my $dstoutdir = $ARGV[4];
-my $build = $ARGV[5];
-my $pileup = $ARGV[6];
-my $system = $ARGV[7];
-my $runnumber = $ARGV[8];
-my $sequence = $ARGV[9];
+my $infile2 = $ARGV[3];
+my $infile3 = $ARGV[4];
+my $dstoutfile = $ARGV[5];
+my $dstoutdir = $ARGV[6];
+my $build = $ARGV[7];
+my $pileup = $ARGV[8];
+my $system = $ARGV[9];
+my $runnumber = $ARGV[10];
+my $sequence = $ARGV[11];
 if ($sequence < 100)
 {
     $baseprio = 90;

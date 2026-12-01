@@ -26,10 +26,10 @@ R__LOAD_LIBRARY(libfun4allutils.so)
 
 void Fun4All_TruthReco(
   const int nEvents = 0,
-  const std::string &dst_trkr_g4hit = "DST_TRKR_G4HIT_ampt_0_20fm_50kHz_bkg_0_20fm-0000000007-00000.root",
-  const std::string &dst_trkr_cluster = "DST_TRKR_CLUSTER_ampt_0_20fm_50kHz_bkg_0_20fm-0000000007-00000.root",
-  const std::string &dst_tracks = "DST_TRACKS_ampt_0_20fm_50kHz_bkg_0_20fm-0000000007-00000.root",
-  const std::string &dst_truth = "DST_TRUTH_ampt_0_20fm_50kHz_bkg_0_20fm-0000000007-00000.root",
+  const std::string &inputFile0 = "DST_TRKR_G4HIT_ampt_0_20fm_50kHz_bkg_0_20fm-0000000007-00000.root",
+  const std::string &inputFile1 = "DST_TRKR_CLUSTER_ampt_0_20fm_50kHz_bkg_0_20fm-0000000007-00000.root",
+  const std::string &inputFile2 = "DST_TRACKS_ampt_0_20fm_50kHz_bkg_0_20fm-0000000007-00000.root",
+  const std::string &inputFile3 = "DST_TRUTH_ampt_0_20fm_50kHz_bkg_0_20fm-0000000007-00000.root",
   const std::string &outputFile = "DST_TRUTH_RECO_ampt_0_20fm_50kHz_bkg_0_20fm-0000000007-00000.root",
   const std::string &outdir = ".",
   const std::string &cdbtag = "MDC2",
@@ -76,17 +76,17 @@ void Fun4All_TruthReco(
 
   build_truthreco_tables();
 
-  auto in = new Fun4AllDstInputManager("DSTin");
-  in->fileopen(dst_truth);
+  auto *in = new Fun4AllDstInputManager("DSTin");
+  in->fileopen(inputFile0);
   se->registerInputManager(in);
   in = new Fun4AllDstInputManager("DSTinHit1");
-  in->fileopen(dst_trkr_g4hit);
+  in->fileopen(inputFile1);
   se->registerInputManager(in);
   in = new Fun4AllDstInputManager("DSTin2");
-  in->fileopen(dst_tracks);
+  in->fileopen(inputFile2);
   se->registerInputManager(in);
   in = new Fun4AllDstInputManager("DSTin3");
-  in->fileopen(dst_trkr_cluster);
+  in->fileopen(inputFile3);
   se->registerInputManager(in);
 
   if (Enable::PRODUCTION)
@@ -94,7 +94,7 @@ void Fun4All_TruthReco(
     Production_CreateOutputDir();
   }
 
-  auto out = new Fun4AllDstOutputManager("DSTOUT", outputFile);
+  auto *out = new Fun4AllDstOutputManager("DSTOUT", outputFile);
   out->AddNode("Sync");
   out->AddNode("EventHeader");
   out->AddNode("PHG4ParticleSvtxMap");

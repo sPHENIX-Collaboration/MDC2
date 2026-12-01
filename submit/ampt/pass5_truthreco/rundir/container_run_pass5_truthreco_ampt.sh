@@ -55,6 +55,8 @@ then
     cd $_CONDOR_SCRATCH_DIR
     echo $2 > inputfiles.list
     echo $3 >> inputfiles.list
+    echo $4 >> inputfiles.list
+    echo $5 >> inputfiles.list
     perl getinputfiles.pl --dd  --filelist inputfiles.list
     if [ $? -ne 0 ]
     then
@@ -72,8 +74,8 @@ sequence=$(printf "%06d" ${12})
 
 filename=timing
 
-echo running root.exe -q -b Fun4All_G4_sPHENIX_jobC.C\($1,\"$2\",\"$3\",\"$4\",\"$5\",\"$6\",\"$7\",\"$cdbtag\",\"${13}\"\)
-root.exe -q -b  Fun4All_G4_sPHENIX_jobC.C\($1,\"$2\",\"$3\",\"$4\",\"$5\",\"$6\",\"$7\",\"$cdbtag\",\"${13}\"\)
+echo running root.exe -q -b Fun4All_TruthReco.C\($1,\"$2\",\"$3\",\"$4\",\"$5\",\"$6\",\"$7\",\"$cdbtag\",\"${13}\"\)
+root.exe -q -b  Fun4All_TruthReco.C\($1,\"$2\",\"$3\",\"$4\",\"$5\",\"$6\",\"$7\",\"$cdbtag\",\"${13}\"\)
 
 [[ -f copyscript.sh ]] && sh copyscript.sh
 
