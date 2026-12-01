@@ -26,11 +26,11 @@ R__LOAD_LIBRARY(libfun4allutils.so)
 
 void Fun4All_TruthReco(
   const int nEvents = 0,
-  const std::string &inputFile0 = "DST_TRKR_G4HIT_ampt_0_20fm_50kHz_bkg_0_20fm-0000000007-00000.root",
-  const std::string &inputFile1 = "DST_TRKR_CLUSTER_ampt_0_20fm_50kHz_bkg_0_20fm-0000000007-00000.root",
-  const std::string &inputFile2 = "DST_TRACKS_ampt_0_20fm_50kHz_bkg_0_20fm-0000000007-00000.root",
-  const std::string &inputFile3 = "DST_TRUTH_ampt_0_20fm_50kHz_bkg_0_20fm-0000000007-00000.root",
-  const std::string &outputFile = "DST_TRUTH_RECO_ampt_0_20fm_50kHz_bkg_0_20fm-0000000007-00000.root",
+  const std::string &inputFile0 = "DST_TRKR_G4HIT_AMPT_OO_200GeV_140kHz_bkg_AMPT_OO_200GeV-0000000035-000000.root",
+  const std::string &inputFile1 = "DST_TRKR_CLUSTER_AMPT_OO_200GeV_140kHz_bkg_AMPT_OO_200GeV-0000000035-000000.root",
+  const std::string &inputFile2 = "DST_TRACKS_AMPT_OO_200GeV_140kHz_bkg_AMPT_OO_200GeV-0000000035-000000.root",
+  const std::string &inputFile3 = "DST_TRUTH_AMPT_OO_200GeV_140kHz_bkg_AMPT_OO_200GeV-0000000035-000000.root",
+  const std::string &outputFile = "DST_TRUTH_RECO_AMPT_OO_200GeV_140kHz_bkg_AMPT_OO_200GeV-0000000035-000000.root",
   const std::string &outdir = ".",
   const std::string &cdbtag = "MDC2",
   const std::string &gitcommit = "none")
@@ -60,7 +60,7 @@ void Fun4All_TruthReco(
   //===============
   Enable::CDB = true;
   // tag
-  rc->set_StringFlag("CDB_GLOBALTAG",CDB::global_tag);
+  rc->set_StringFlag("CDB_GLOBALTAG",cdbtag);
   // 64 bit timestamp
   rc->set_uint64Flag("TIMESTAMP",runnumber);
 
