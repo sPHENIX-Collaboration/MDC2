@@ -5,6 +5,7 @@
 
 #include <G4_Production.C>
 #include <Trkr_TruthTables.C>
+#include <SaveGitTags.C>
 
 #include <ffamodules/FlagHandler.h>
 #include <ffamodules/CDBInterface.h>
@@ -14,22 +15,25 @@
 #include <fun4all/Fun4AllDstOutputManager.h>
 #include <fun4all/Fun4AllOutputManager.h>
 #include <fun4all/Fun4AllServer.h>
+#include <fun4all/Fun4AllUtils.h>
 
 #include <phool/PHRandomSeed.h>
 #include <phool/recoConsts.h>
 
 R__LOAD_LIBRARY(libffamodules.so)
 R__LOAD_LIBRARY(libfun4all.so)
+R__LOAD_LIBRARY(libfun4allutils.so)
 
 void Fun4All_TruthReco(
   const int nEvents = 0,
-  const std::string &dst_trkr_g4hit = "DST_TRKR_G4HIT_epos_0_153fm_50kHz_bkg_0_153fm-0000000007-00000.root",
-  const std::string &dst_trkr_cluster = "DST_TRKR_CLUSTER_epos_0_153fm_50kHz_bkg_0_153fm-0000000007-00000.root",
-  const std::string &dst_tracks = "DST_TRACKS_epos_0_153fm_50kHz_bkg_0_153fm-0000000007-00000.root",
-  const std::string &dst_truth = "DST_TRUTH_epos_0_153fm_50kHz_bkg_0_153fm-0000000007-00000.root",
-  const std::string &outputFile = "DST_TRUTH_RECO_epos_0_153fm_50kHz_bkg_0_153fm-0000000007-00000.root",
-  const std::string &outdir = "."
-)
+  const std::string &inputFile0 = "DST_TRKR_G4HIT_EPOS4_OO_200GeV_140kHz_bkg_EPOS4_OO_200GeV-0000000035-000000.root",
+  const std::string &inputFile1 = "DST_TRACKSEEDS_EPOS4_OO_200GeV_140kHz_bkg_EPOS4_OO_200GeV-0000000035-000000.root",
+  const std::string &inputFile2 = "DST_TRACKS_EPOS4_OO_200GeV_140kHz_bkg_EPOS4_OO_200GeV-0000000035-000000.root",
+  const std::string &inputFile3 = "DST_TRUTH_EPOS4_OO_200GeV_140kHz_bkg_EPOS4_OO_200GeV-0000000035-000000.root",
+  const std::string &outputFile = "DST_TRUTH_RECO_EPOS4_OO_200GeV_140kHz_bkg_EPOS4_OO_200GeV-0000000035-000000.root",
+  const std::string &outdir = ".",
+  const std::string &cdbtag = "MDC2",
+  const std::string &gitcommit = "none")
 {
   gSystem->Load("libg4dst.so");
   Fun4AllServer *se = Fun4AllServer::instance();
@@ -40,14 +44,26 @@ void Fun4All_TruthReco(
 
   recoConsts *rc = recoConsts::instance();
 
+  if (gitcommit != "none")
+  {
+    SaveGitTags(gitcommit);
+  }
+  else
+  {
+    SaveGitTags();
+  }
+  std::pair<int, int> runseg = Fun4AllUtils::GetRunSegment(inputFile0);
+  int runnumber = runseg.first;
+
   //===============
   // conditions DB flags
   //===============
   Enable::CDB = true;
   // tag
-  rc->set_StringFlag("CDB_GLOBALTAG",CDB::global_tag);
+  rc->set_StringFlag("CDB_GLOBALTAG",cdbtag);
   // 64 bit timestamp
-  rc->set_uint64Flag("TIMESTAMP",CDB::timestamp);
+  rc->set_uint64Flag("TIMESTAMP",runnumber);
+
 
   // set up production relatedstuff
   Enable::PRODUCTION = true;
@@ -60,17 +76,17 @@ void Fun4All_TruthReco(
 
   build_truthreco_tables();
 
-  auto in = new Fun4AllDstInputManager("DSTin");
-  in->fileopen(dst_truth);
+  auto *in = new Fun4AllDstInputManager("DSTin");
+  in->fileopen(inputFile0);
   se->registerInputManager(in);
   in = new Fun4AllDstInputManager("DSTinHit1");
-  in->fileopen(dst_trkr_g4hit);
+  in->fileopen(inputFile1);
   se->registerInputManager(in);
   in = new Fun4AllDstInputManager("DSTin2");
-  in->fileopen(dst_tracks);
+  in->fileopen(inputFile2);
   se->registerInputManager(in);
   in = new Fun4AllDstInputManager("DSTin3");
-  in->fileopen(dst_trkr_cluster);
+  in->fileopen(inputFile3);
   se->registerInputManager(in);
 
   if (Enable::PRODUCTION)
@@ -78,7 +94,7 @@ void Fun4All_TruthReco(
     Production_CreateOutputDir();
   }
 
-  auto out = new Fun4AllDstOutputManager("DSTOUT", outputFile);
+  auto *out = new Fun4AllDstOutputManager("DSTOUT", outputFile);
   out->AddNode("Sync");
   out->AddNode("EventHeader");
   out->AddNode("PHG4ParticleSvtxMap");
