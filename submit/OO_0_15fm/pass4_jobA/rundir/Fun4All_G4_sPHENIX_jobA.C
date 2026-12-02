@@ -143,6 +143,7 @@ int Fun4All_G4_sPHENIX_jobA(
   out->AddNode("EventHeader");
   out->AddNode("TRKR_CLUSTER");
   out->AddNode("TRKR_CLUSTERCROSSINGASSOC");
+  out->AddNode("TRKR_CLUSTERHITASSOC");
   out->AddNode("SiliconTrackSeedContainer");
   out->AddNode("TpcTrackSeedContainer");
   out->AddNode("SvtxTrackSeedContainer");

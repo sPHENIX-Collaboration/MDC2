@@ -73,7 +73,7 @@ root.exe -q -b  Fun4All_G4_sPHENIX_jobC.C\($1,\"$2\",\"$3\",\"$4\",\"$5\",\"$7\"
 
 [[ -f copyscript.sh ]] && sh copyscript.sh
 
-timedirname=/sphenix/sim/sim01/sphnxpro/mdc2/logs/ampt/$8/pass3trk/timing.run${9}/${7}
+timedirname=/sphenix/sim/sim01/sphnxpro/mdc2/logs/ampt/$8/pass4_jobC/timing.run${9}/${7}
 
 [ ! -d $timedirname ] && mkdir -p $timedirname
 

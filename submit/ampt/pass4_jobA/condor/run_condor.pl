@@ -14,7 +14,9 @@ if ($#ARGV < 8)
 {
     print "usage: run_condor.pl <events> <trkr hit infile> <outfile> <outdir> <build> <pileup> <system> <runnumber> <sequence>\n";
     print "options:\n";
-    print "-test: testmode - no condor submission\n";
+    print "--memory: memory requirement\n";
+    print "--overwrite : overwrite existing jobfiles\n";
+    print "--test: testmode - no condor submission\n";
     exit(-2);
 }
 
