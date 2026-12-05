@@ -94,7 +94,7 @@ my $lastsegment=getlastsegment();
     my $hijingdatfile = sprintf("%s/sHijing_0_20fm-%010d-%05d.hepmc",$hijing_dir,$hijing_runnumber, $segment);
     if (! -f $hijingdatfile)
     {
-	my $hijingfileold = $hijingdatfile;
+	my $hijingdatfileold = $hijingdatfile;
 	$hijingdatfile = sprintf("%s.gz",$hijingdatfile);
 	if (! -f $hijingdatfile)
 	{
