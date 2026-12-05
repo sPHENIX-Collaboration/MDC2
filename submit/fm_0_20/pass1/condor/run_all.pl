@@ -9,12 +9,15 @@ use DBI;
 sub getlastsegment;
 
 my $build;
+#$events = 100; # for ftfp_bert_hp
+my $events = 200; # for running with plugdoor
 my $incremental;
+my $memory;
 my $overwrite;
 my $runnumber;
 my $startsegment;
 my $test;
-GetOptions("build:s" => \$build, "increment"=>\$incremental, "overwrite"=> \$overwrite, "run:i" =>\$runnumber, "startsegment:i" => \$startsegment, "test"=>\$test);
+GetOptions("build:s" => \$build, "events:i" => \$events, "increment"=>\$incremental, "memory:s"=>\$memory, "overwrite"=> \$overwrite, "run:i" =>\$runnumber, "startsegment:i" => \$startsegment, "test"=>\$test);
 if ($#ARGV < 0)
 {
     print "usage: run_all.pl <number of jobs>\n";
@@ -28,6 +31,14 @@ if ($#ARGV < 0)
     exit(1);
 }
 my $isbad = 0;
+
+my $hostname = `hostname`;
+chomp $hostname;
+if ($hostname !~ /sphnxprod/)
+{
+    print "submit only from sphnxprod nodes\n";
+    $isbad = 1;
+}
 if (! defined $runnumber)
 {
     print "need runnumber with --run <runnumber>\n";
@@ -50,20 +61,7 @@ if ($isbad > 0)
     exit(1);
 }
 
-my $hostname = `hostname`;
-chomp $hostname;
-if ($hostname !~ /sphnxprod/)
-{
-    print "submit only from sphnxprod nodes\n";
-    exit(1);
-}
-
 my $maxsubmit = $ARGV[0];
-if ($maxsubmit > 500)
-{
-    print "beware of gpfs overload, you sure you want to run $maxsubmit jobs?\n";
-#    exit(0);
-}
 
 my $dbh = DBI->connect("dbi:ODBC:FileCatalog","phnxrc") || die $DBI::errstr;
 $dbh->{LongReadLen}=2000; # full file paths need to fit in here
@@ -71,9 +69,7 @@ my $chkfile = $dbh->prepare("select lfn from files where lfn=?") || die $DBI::er
 
 my $hijing_runnumber = 1;
 my $hijing_dir = sprintf("/sphenix/lustre01/sphnxpro/mdc2/sHijing_HepMC/data");
-my $events = 200; # for running with plugdoor
-#$events = 200;
-#$events = 100; # for ftfp_bert_hp
+
 my $evtsperfile = 10000;
 my $nmax = $evtsperfile;
 
@@ -93,13 +89,18 @@ if (! -d $outdir)
 
 my $nsubmit = 0;
 my $lastsegment=getlastsegment();
-OUTER: for (my $segment=0; $segment<=$lastsegment; $segment++)
+ OUTER: for (my $segment=0; $segment<=$lastsegment; $segment++)
 {
-    my $hijingdatfile = sprintf("%s/sHijing_0_20fm-%010d-%05d.dat",$hijing_dir,$hijing_runnumber, $segment);
+    my $hijingdatfile = sprintf("%s/sHijing_0_20fm-%010d-%05d.hepmc",$hijing_dir,$hijing_runnumber, $segment);
     if (! -f $hijingdatfile)
     {
-	print "could not locate $hijingdatfile\n";
-	next;
+	my $hijingfileold = $hijingdatfile;
+	$hijingdatfile = sprintf("%s.gz",$hijingdatfile);
+	if (! -f $hijingdatfile)
+	{
+	    print "could not locate $hijingdatfileold or $hijingdatfile\n";
+	    next;
+	}
     }
 #    print "hijing: $hijingdatfile\n";
     my $sequence = $segment*$evtsperfile/$events;
@@ -124,7 +125,11 @@ OUTER: for (my $segment=0; $segment<=$lastsegment; $segment++)
 	    }
 	    elsif (defined $overwrite)
 	    {
-		$tstflag="--overwrite";
+		$tstflag= sprintf("%s --overwrite",$tstflag);
+	    }
+	    if (defined $memory)
+	    {
+		$tstflag = sprintf("%s --memory %s",$tstflag, $memory)
 	    }
             my $subcmd = sprintf("perl run_condor.pl %d %s %s %s %d %s %d %d %s", $events, $hijingdatfile, $outdir, $outfile, $n, $build, $runnumber, $sequence, $tstflag);
 	    print "cmd: $subcmd\n";
