@@ -27,17 +27,19 @@
 #include <phool/PHRandomSeed.h>
 #include <phool/recoConsts.h>
 
+#include <Rtypes.h>  // resolves R__LOAD_LIBRARY for clang-tidy
+
 R__LOAD_LIBRARY(libfun4all.so)
 R__LOAD_LIBRARY(libffamodules.so)
 R__LOAD_LIBRARY(libfun4allutils.so)
 
 int Fun4All_G4_Pass1(
     const int nEvents = 1,
-    const string &inputFile = "/sphenix/lustre01/sphnxpro/mdc2/sHijing_HepMC/data/sHijing_0_20fm-0000000001-00000.dat",
-    const string &outputFile = "G4Hits_sHijing_0_20fm-0000000026-000000.root",
+    const std::string &inputFile = "/sphenix/lustre01/sphnxpro/mdc2/sHijing_HepMC/data/sHijing_0_20fm-0000000001-00000.hepmc.gz",
+    const std::string &outputFile = "G4Hits_sHijing_0_20fm-0000000030-000000.root",
     const int skip = 0,
-    const string &outdir = ".",
-    const string &cdbtag = "MDC2",
+    const std::string &outdir = ".",
+    const std::string &cdbtag = "MDC2",
     const std::string &gitcommit = "none")
 {
   Fun4AllServer *se = Fun4AllServer::instance();
@@ -69,7 +71,7 @@ int Fun4All_G4_Pass1(
 
   // this extracts the runnumber and segment from the output filename
   // and sets this so the server can pick it up
-  pair<int, int> runseg = Fun4AllUtils::GetRunSegment(outputFile);
+  std::pair<int, int> runseg = Fun4AllUtils::GetRunSegment(outputFile);
   int runnumber = runseg.first;
   int segment = runseg.second;
   if (runnumber != 0)
@@ -103,9 +105,6 @@ int Fun4All_G4_Pass1(
   //  INPUTHEPMC::FLOW_VERBOSITY = 3;
   INPUTHEPMC::FERMIMOTION = true;
   INPUTHEPMC::HIJINGFLIP = true;
-  // Event pile up simulation with collision rate in Hz MB collisions.
-  // Input::PILEUPRATE = 100e3;
-  // Enable this is emulating the nominal pp/pA/AA collision vertex distribution
 
   //-----------------
   // Initialize the selected Input/Event generation
@@ -122,13 +121,6 @@ int Fun4All_G4_Pass1(
   {
     //! apply sPHENIX nominal beam parameter with 2mrad crossing as defined in sPH-TRG-2020-001
     Input::ApplysPHENIXBeamParameter(INPUTMANAGER::HepMCInputManager);
-    if (Input::PILEUPRATE > 0)
-    {
-      // Copy vertex settings from foreground hepmc input
-      INPUTMANAGER::HepMCPileupInputManager->CopyHelperSettings(INPUTMANAGER::HepMCInputManager);
-      // and then modify the ones you want to be different
-      // INPUTMANAGER::HepMCPileupInputManager->set_vertex_distribution_width(100e-4,100e-4,8,0);
-    }
   }
   // register all input generators with Fun4All
   InputRegister();
@@ -185,8 +177,10 @@ int Fun4All_G4_Pass1(
 
   Enable::EPD = true;
 
-  //! forward flux return plug door.
-  Enable::PLUGDOOR = true;
+  //! forward flux return plug doors with chimney.
+  Enable::CHIMNEY = true;
+  Enable::CHIMNEY_DOORS = true;
+  // Enable::PLUGDOOR = true; // solid plugdoor without chimney
   // Enable::PLUGDOOR_BLACKHOLE = true;
 
   // new settings using Enable namespace in GlobalVariables.C
@@ -220,9 +214,8 @@ int Fun4All_G4_Pass1(
 
   if (Enable::DSTOUT)
   {
-    string FullOutFile = DstOut::OutputFile;
+    std::string FullOutFile = DstOut::OutputFile;
     Fun4AllDstOutputManager *out = new Fun4AllDstOutputManager("DSTOUT", FullOutFile);
-    if (Enable::DSTOUT_COMPRESS) DstCompress(out);
     se->registerOutputManager(out);
   }
   //-----------------
@@ -237,8 +230,8 @@ int Fun4All_G4_Pass1(
   // if we run the particle generator and use 0 it'll run forever
   if (nEvents == 0 && !Input::HEPMC && !Input::READHITS)
   {
-    cout << "using 0 for number of events is a bad idea when using particle generators" << endl;
-    cout << "it will run forever, so I just return without running anything" << endl;
+    std::cout << "using 0 for number of events is a bad idea when using particle generators" << std::endl;
+    std::cout << "it will run forever, so I just return without running anything" << std::endl;
     return 0;
   }
 
