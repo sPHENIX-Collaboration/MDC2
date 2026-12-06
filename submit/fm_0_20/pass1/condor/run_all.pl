@@ -14,17 +14,20 @@ my $events = 200; # for running with plugdoor
 my $incremental;
 my $memory;
 my $overwrite;
+my $priority = 100;
 my $runnumber;
 my $startsegment;
 my $test;
-GetOptions("build:s" => \$build, "events:i" => \$events, "increment"=>\$incremental, "memory:s"=>\$memory, "overwrite"=> \$overwrite, "run:i" =>\$runnumber, "startsegment:i" => \$startsegment, "test"=>\$test);
+GetOptions("build:s" => \$build, "events:i" => \$events, "increment"=>\$incremental, "memory:s"=>\$memory, "overwrite"=> \$overwrite, "priority:i"=>\$priority, "run:i" =>\$runnumber, "startsegment:i" => \$startsegment, "test"=>\$test);
 if ($#ARGV < 0)
 {
     print "usage: run_all.pl <number of jobs>\n";
     print "parameters:\n";
     print "--build: <ana build>\n";
     print "--increment : submit jobs while processing running\n";
+    print "--memory : memory requirement with unit (MB)\n";
     print "--overwrite : overwrite exiting jobfiles\n";
+    print "--priority : job priority\n";
     print "--run: <runnumber>\n";
     print "--startsegment: starting segment\n";
     print "--test : dryrun - create jobfiles\n";
@@ -130,6 +133,10 @@ my $lastsegment=getlastsegment();
 	    if (defined $memory)
 	    {
 		$tstflag = sprintf("%s --memory %s",$tstflag, $memory)
+	    }
+	    if (defined $priority)
+	    {
+		$tstflag = sprintf("%s --priority %s",$tstflag, $priority)
 	    }
             my $subcmd = sprintf("perl run_condor.pl %d %s %s %s %d %s %d %d %s", $events, $hijingdatfile, $outdir, $outfile, $n, $build, $runnumber, $sequence, $tstflag);
 	    print "cmd: $subcmd\n";

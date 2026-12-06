@@ -7,16 +7,17 @@ use File::Path;
 use File::Basename;
 
 my $test;
-my $memory = sprintf("14000MB");
+my $memory = sprintf("12000MB");
 my $overwrite;
-
-GetOptions("memory:s"=>\$memory, "overwrite"=>\$overwrite, "test"=>\$test);
+my $priority;
+GetOptions("memory:s"=>\$memory, "overwrite"=>\$overwrite, "priority:i"=>\$priority, "test"=>\$test);
 if ($#ARGV < 7)
 {
     print "usage: run_condor.pl <events> <infile> <outdir> <outfile> <skip> <build> <runnumber> <sequence>\n";
     print "options:\n";
     print "--memory: memory requirement\n";
     print "--overwrite : overwrite existing jobfiles\n";
+    print "--priority : job priority\n";
     print "--test: testmode - no condor submission\n";
     exit(-2);
 }
@@ -26,7 +27,7 @@ else
 }
 my $localdir=`pwd`;
 chomp $localdir;
-my $baseprio = 51;
+my $baseprio = $priority;
 my $rundir = sprintf("%s/../rundir",$localdir);
 my $executable = sprintf("%s/run_pass1_fm_0_20.sh",$rundir);
 my $nevents = $ARGV[0];
@@ -39,7 +40,7 @@ my $runnumber = $ARGV[6];
 my $sequence = $ARGV[7];
 if ($sequence < 100)
 {
-    $baseprio = 90;
+    $baseprio = $baseprio + 100;
 }
 my $batchname = sprintf("%s",basename($executable));
 my $condorlistfile = sprintf("condor.list");
