@@ -7,12 +7,15 @@
 #include <fun4all/Fun4AllOutputManager.h>
 #include <fun4all/Fun4AllServer.h>
 
+#include <Rtypes.h>
+#include <TSystem.h>
+
 R__LOAD_LIBRARY(libfun4all.so)
 
 void Fun4All_G4_StripTruth(    
     const int nEvents = 1,
-    const string &inputFile = "DST_TRKR_G4HIT_sHijing_0_20fm_50kHz_bkg_0_20fm-0000000002-00003.root",
-    const string &outputFile = "G4sPHENIX.root"
+    const std::string &inputFile = "DST_TRKR_G4HIT_sHijing_0_20fm_50kHz_bkg_0_20fm-0000000002-00003.root",
+    const std::string &outputFile = "G4sPHENIX.root"
   )
 {
   gSystem->Load("libg4dst.so");
