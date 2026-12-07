@@ -29,19 +29,21 @@ R__LOAD_LIBRARY(libg4testbench.so)
 //________________________________________________________________________________________________
 int Fun4All_G4_Pileup(
     const int nEvents = 0,
-    const string &inputFile = "G4Hits_sHijing_0_20fm-0000000030-00000.root",
-    const string &backgroundList = "pileupbkg.list",
-    const string &outdir = ".",
-    const string &cdbtag = "MDC2",
+    const std::string &inputFile = "G4Hits_sHijing_0_20fm-0000000030-00000.root",
+    const std::string &backgroundList = "pileupbkg.list",
+    const std::string &outdir = ".",
+    const int pileup = 140000,
+    const std::string &pileupstring = "140kHz",
+    const std::string &cdbtag = "MDC2",
     const std::string &gitcommit = "none")
 
 {
   gSystem->Load("libg4dst.so");
   // server
-  auto se = Fun4AllServer::instance();
+  auto *se = Fun4AllServer::instance();
   se->Verbosity(1);
 
-  auto rc = recoConsts::instance();
+  auto *rc = recoConsts::instance();
   // save all git tags from build
   if (gitcommit != "none")
   {
@@ -51,7 +53,7 @@ int Fun4All_G4_Pileup(
   {
     SaveGitTags();
   }
-  pair<int, int> runseg = Fun4AllUtils::GetRunSegment(inputFile);
+  std::pair<int, int> runseg = Fun4AllUtils::GetRunSegment(inputFile);
   int runnumber = runseg.first;
   int segment = abs(runseg.second);
 
@@ -78,7 +80,7 @@ int Fun4All_G4_Pileup(
   }
 
   // signal input manager
-  auto in = new Fun4AllDstInputManager("DST_signal");
+  auto *in = new Fun4AllDstInputManager("DST_signal");
   in->registerSubsystem(new PHG4VertexSelection);
 
   // open file
@@ -86,7 +88,8 @@ int Fun4All_G4_Pileup(
   se->registerInputManager(in);
 
   // background input manager
-  auto inpile = new Fun4AllDstPileupInputManager("DST_background");
+  auto *inpile = new Fun4AllDstPileupInputManager("DST_background");
+  inpile->setCollisionRate(pileup);
   inpile->setDetectorActiveCrossings("BBC",1);
   inpile->setDetectorActiveCrossings("HCALIN",1);
   inpile->setDetectorActiveCrossings("HCALOUT",1);
@@ -96,6 +99,7 @@ int Fun4All_G4_Pileup(
 
   // open file
   inpile->AddListFile(backgroundList);
+  inpile->Verbosity(1);
   se->registerInputManager(inpile);
 
   // output manager
@@ -104,7 +108,7 @@ int Fun4All_G4_Pileup(
   //  se->registerOutputManager(out);
   if (Enable::PRODUCTION)
   {
-    CreateDstOutput(runnumber, segment);
+    CreateDstOutput(runnumber, segment, pileupstring);
   }
 
   // process events
