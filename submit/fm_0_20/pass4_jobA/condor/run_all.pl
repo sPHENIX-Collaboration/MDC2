@@ -24,6 +24,7 @@ if ($#ARGV < 0)
     print "parameters:\n";
     print "--build: <ana build>\n";
     print "--increment : submit jobs while processing running\n";
+    print "--memory : memory requirement with unit (MB)\n";
     print "--overwrite : overwrite existing job files\n";
     print "--pileup : collision rate (with unit kHz)\n";
     print "--priority : job priority (default = 100)\n";

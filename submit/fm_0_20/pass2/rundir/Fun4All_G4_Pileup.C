@@ -81,7 +81,8 @@ int Fun4All_G4_Pileup(
 
   // signal input manager
   auto *in = new Fun4AllDstInputManager("DST_signal");
-  in->registerSubsystem(new PHG4VertexSelection);
+// if you want to apply a vertex cut on the foreground event uncomment:
+//  in->registerSubsystem(new PHG4VertexSelection);
 
   // open file
   in->fileopen(inputFile);

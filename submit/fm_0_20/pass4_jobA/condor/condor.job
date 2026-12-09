@@ -1,6 +1,6 @@
 Universe 	= vanilla
 Executable 	= $(executable)
-Arguments       = $(nevents) $(infile) $(dstoutfile) $(dstoutdir) $(build) $(runnumber) $(sequence)
+Arguments       = $(nevents) $(infile) $(dstoutfile) $(dstoutdir) $(build) $(pileup) $(runnumber) $(sequence)
 Output  	= $(outfile)
 Error 		= $(errfile)
 Log  		= $(condorlogfile)
