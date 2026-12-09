@@ -10,7 +10,7 @@ my $memory = sprintf("1000MB");
 my $overwrite;
 my $priority = 100;
 my $test;
-GetOptions("test"=>\$test);
+GetOptions("memory:s" => \$memory, "overwrite"=>\$overwrite, "priority:i"=>\$priority, "test"=>\$test);
 if ($#ARGV < 6)
 {
     print "usage: run_condor.pl <events> <g4hit infile> <outfile> <outdir> <pileup> <runnumber> <sequence>\n";
