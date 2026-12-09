@@ -63,7 +63,7 @@ sequence=$(printf "%06d" $8)
 filename=timing
 
 echo running root.exe -q -b Fun4All_G4_Calo.C\($1,\"$2\",\"$3\",\"$4\",\"$cdbtag\"\"$9\"\)
-root.exe -q -b  Fun4All_G4_sPHENIX_Calo.C\($1,\"$2\",\"$3\",\"$4\",\"$cdbtag\",\"$9\"\)
+root.exe -q -b Fun4All_G4_Calo.C\($1,\"$2\",\"$3\",\"$4\",\"$cdbtag\",\"$9\"\)
 
 [[ -f copyscript.sh ]] && sh copyscript.sh
 
