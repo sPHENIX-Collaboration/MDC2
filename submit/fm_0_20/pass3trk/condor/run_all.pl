@@ -10,12 +10,14 @@ use DBI;
 
 my $build;
 my $incremental;
+my $memory;
 my $outevents = 0;
+my $overwrite;
 my $pileup;
 my $priority = 100;
 my $runnumber;
 my $test;
-GetOptions("build:s" => \$build, "increment"=>\$incremental, "pileup:s" => \$pileup, "priority:i"=>\$priority, "run:i" =>\$runnumber, "test"=>\$test);
+GetOptions("build:s" => \$build, "increment"=>\$incremental,  "memory:s"=>\$memory, "overwrite" => \$overwrite, "pileup:s" => \$pileup, "priority:i"=>\$priority, "run:i" =>\$runnumber, "test"=>\$test);
 if ($#ARGV < 0)
 {
     print "usage: run_all.pl <number of jobs>\n";
@@ -91,9 +93,9 @@ my $outfilelike = sprintf("sHijing_0_20fm_%s_bkg_0_20fm-",$pileup);
 
 my $dbh = DBI->connect("dbi:ODBC:FileCatalog","phnxrc") || die $DBI::errstr;
 $dbh->{LongReadLen}=2000; # full file paths need to fit in here
-my $getfiles = $dbh->prepare("select filename,segment from datasets where dsttype = 'DST_TRKR_G4HIT' and filename like '%$infilelike%' and runnumber = $runnumber") || die $DBI::errstr;
+my $getfiles = $dbh->prepare("select filename,segment from datasets where dsttype = 'DST_TRKR_G4HIT' and filename like '%$outfilelike%' and runnumber = $runnumber") || die $DBI::errstr;
 my $chkfile = $dbh->prepare("select lfn from files where lfn=?") || die $DBI::errstr;
-my $gettruthfiles = $dbh->prepare("select filename,segment from datasets where dsttype = 'DST_TRUTH_G4HIT' and filename like '%$infilelike%' and runnumber = $runnumber");
+my $gettruthfiles = $dbh->prepare("select filename,segment from datasets where dsttype = 'DST_TRUTH_G4HIT' and filename like '%$outfilelike%' and runnumber = $runnumber");
 my $nsubmit = 0;
 $getfiles->execute() || die $DBI::errstr;
 my $ncal = $getfiles->rows;
@@ -146,6 +148,18 @@ foreach my $segment (sort { $a <=> $b } keys %trkhash)
 	if (defined $test)
 	{
 	    $tstflag="--test";
+	}
+	if (defined $memory)
+	{
+	    $tstflag = sprintf("%s %s",$tstflag,$memory);
+	}
+	if (defined $overwrite)
+	{
+	    $tstflag= sprintf("%s --overwrite", $tstflag)
+	}
+	if (defined $priority)
+	{
+	    $tstflag = sprintf("%s --priority %s",$tstflag, $priority)
 	}
 	my $truthfile = $truthhash{sprintf("%06d",$segment)};
 	my $subcmd = sprintf("perl run_condor.pl %d %s %s %s %s %s %d %d %s", $outevents, $lfn, $truthfile, $outdir, $build, $pileup, $runnumber, $segment, $tstflag);

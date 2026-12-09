@@ -4,8 +4,9 @@ use strict;
 use warnings;
 use Getopt::Long;
 use File::Path;
+use File::Basename;
 
-my $memory = sprintf("9000MB");
+my $memory = sprintf("12000MB");
 my $overwrite;
 my $priority = 160;
 my $test;
