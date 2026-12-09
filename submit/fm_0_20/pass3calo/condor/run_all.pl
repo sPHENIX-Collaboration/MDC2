@@ -17,7 +17,7 @@ my $pileup;
 my $priority = 100;
 my $runnumber;
 my $test;
-GetOptions("build:s" => \$build, "increment"=>\$incremental "memory:s"=>\$memory, "overwrite"=>\$overwrite, "pileup:s" => \$pileup, "priority:i"=>\$priority, "run:i" =>\$runnumber, "test"=>\$test);
+GetOptions("build:s" => \$build, "increment"=>\$incremental, "memory:s"=>\$memory, "overwrite"=>\$overwrite, "pileup:s" => \$pileup, "priority:i"=>\$priority, "run:i" =>\$runnumber, "test"=>\$test);
 if ($#ARGV < 0)
 {
     print "usage: run_all.pl <number of jobs>\n";
