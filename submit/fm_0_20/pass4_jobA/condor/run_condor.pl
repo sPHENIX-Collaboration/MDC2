@@ -8,6 +8,7 @@ use File::Basename;
 
 my $memory = sprintf("2000MB");
 my $overwrite;
+my $priority = 100;
 my $test;
 GetOptions("memory:s" => \$memory, "overwrite"=>\$overwrite, "priority:i"=>\$priority, "test"=>\$test);
 if ($#ARGV < 7)
@@ -92,5 +93,5 @@ close(F);
 #}
 
 open(F,">>$condorlistfile");
-print F "$executable, $nevents, $infile, $dstoutfile, $dstoutdir, $build, $pileup, $runnumber, $sequence, $outfile, $errfile, $condorlogfile, $rundir, $baseprio\n";
+print F "$executable, $nevents, $infile, $dstoutfile, $dstoutdir, $build, $pileup, $runnumber, $sequence, $outfile, $errfile, $condorlogfile, $rundir, $baseprio, $memory $batchname\n";
 close(F);

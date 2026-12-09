@@ -6,10 +6,11 @@ use Getopt::Long;
 use File::Path;
 use File::Basename;
 
-my $test;
 my $memory = sprintf("12000MB");
 my $overwrite;
-my $priority;
+my $priority = 150;
+my $test;
+
 GetOptions("memory:s"=>\$memory, "overwrite"=>\$overwrite, "priority:i"=>\$priority, "test"=>\$test);
 if ($#ARGV < 7)
 {
