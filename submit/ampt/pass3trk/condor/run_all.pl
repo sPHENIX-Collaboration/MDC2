@@ -37,6 +37,11 @@ if ($hostname !~ /sphnxprod/)
     print "submit only from sphnxprod hosts\n";
     $isbad = 1;
 }
+if (! defined $pileup)
+{
+    print "need pileup (with unit kHz)\n";
+    $isbad = 1;
+}
 if (! defined $runnumber)
 {
     print "need runnumber with --run <runnumber>\n";

@@ -101,7 +101,7 @@ R__LOAD_LIBRARY(libfun4allutils.so)
   auto *inpile = new Fun4AllDstPileupInputManager("DST_background");
   inpile->setCollisionRate(pileup);
   double low_time_window = -105.5 / G4TPC::tpc_drift_velocity_sim; // tpc integration window start
-  double high_time_window = -low_time_window + + TRACKING::extended_readout_time;
+  double high_time_window = -low_time_window + TRACKING::extended_readout_time;
   inpile->setPileupTimeWindow(low_time_window, high_time_window);
   inpile->setDetectorActiveCrossings("BBC",1);
   inpile->setDetectorActiveCrossings("HCALIN",1);

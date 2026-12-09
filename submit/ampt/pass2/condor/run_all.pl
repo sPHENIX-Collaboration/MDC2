@@ -9,14 +9,15 @@ use DBI;
 
 
 my $build;
+my $incremental;
 my $memory;
 my $outevents = 0;
 my $overwrite;
 my $pileup;
+my $priority = 100;
 my $runnumber;
 my $system;
 my $test;
-my $incremental;
 my $verbosity;
 GetOptions("build:s" => \$build, "increment"=>\$incremental, "memory:s"=>\$memory, "overwrite"=>\$overwrite, "pileup:s" => \$pileup, "run:i" =>\$runnumber, "system:s"=>\$system, "test"=>\$test, "verbose"=>\$verbosity);
 if ($#ARGV < 0)
@@ -28,6 +29,7 @@ if ($#ARGV < 0)
     print "--memory : memory requirement with unit (MB)\n";
     print "--overwrite : overwrite existing job files\n";
     print "--pileup : collision rate (with unit kHz)\n";
+    print "--priority : job priority (default = 100)\n";
     print "--run: <runnumber>\n";
     print "--system: <AuAu or OO>\n";
     print "--test : dryrun - create jobfiles\n";
@@ -43,6 +45,16 @@ if ($hostname !~ /sphnxprod/)
     print "submit only from sphnxprod hosts\n";
     $isbad = 1;
 }
+if (! defined $build)
+{
+    print "need build with --build <ana build>\n";
+    $isbad = 1;
+}
+if (! defined $pileup)
+{
+    print "need pileup (with unit kHz)\n";
+    $isbad = 1;
+}
 if (! defined $runnumber)
 {
     print "need runnumber with --run <runnumber>\n";
@@ -54,11 +66,6 @@ if (! defined $system)
     $isbad = 1;
 }
 
-if (! defined $build)
-{
-    print "need build with --build <ana build>\n";
-    $isbad = 1;
-}
 if (! -f "outdir.txt")
 {
     print "could not find outdir.txt\n";
@@ -210,6 +217,10 @@ while (my @res = $getfiles->fetchrow_array())
 	if (defined $overwrite)
 	{
 	    $tstflag= sprintf("%s --overwrite", $tstflag)
+	}
+	if (defined $priority)
+	{
+	    $tstflag = sprintf("%s --priority %s",$tstflag, $priority)
 	}
 	my $subcmd = sprintf("perl run_condor.pl %d %s %s %s %s %s %s %d %d %s", $outevents, $lfn, $bkglistfile, $outdir, $build, $pileup, $system, $runnumber, $segment, $tstflag);
 	print "cmd: $subcmd\n";

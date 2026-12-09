@@ -10,8 +10,8 @@ use DBI;
 my $build;
 my $incremental;
 my $memory;
-my $overwrite;
 my $outevents = 0;
+my $overwrite;
 my $pileup;
 my $system;
 my $runnumber;
@@ -24,6 +24,7 @@ if ($#ARGV < 0)
     print "--build: <ana build>\n";
     print "--events: <events to process, default 0=all>\n";
     print "--increment : submit jobs while processing running\n";
+    print "--overwrite : overwrite existing job files\n";
     print "--pileup : collision rate (with unit kHz)\n";
     print "--run: <runnumber>\n";
     print "--system: <AuAu or OO>\n";
@@ -42,6 +43,11 @@ if ($hostname !~ /sphnxprod/)
 if (! defined $runnumber)
 {
     print "need runnumber with --run <runnumber>\n";
+    $isbad = 1;
+}
+if (! defined $pileup)
+{
+    print "need pileup with --pileup <rate with kHz>\n";
     $isbad = 1;
 }
 if (! defined $system)

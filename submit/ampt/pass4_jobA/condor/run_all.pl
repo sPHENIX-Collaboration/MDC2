@@ -24,6 +24,7 @@ if ($#ARGV < 0)
     print "--build: <ana build>\n";
     print "--events: <events to process, default 0=all>\n";
     print "--increment : submit jobs while processing running\n";
+    print "--overwrite : overwrite existing job files\n";
     print "--pileup : collision rate (with unit kHz)\n";
     print "--run: <runnumber>\n";
     print "--system: <AuAu or OO>\n";
@@ -37,6 +38,11 @@ chomp $hostname;
 if ($hostname !~ /sphnxprod/)
 {
     print "submit only from sphnxprod hosts\n";
+    $isbad = 1;
+}
+if (! defined $pileup)
+{
+    print "need pileup (with unit kHz)\n";
     $isbad = 1;
 }
 if (! defined $runnumber)
@@ -86,8 +92,6 @@ if (! -d $outdir)
 {
   mkpath($outdir);
 }
-my %mbdhash = ();
-my %truthhash = ();
 
 my $outfilelike = sprintf("AMPT_%s_200GeV_%s_bkg_AMPT_%s_200GeV-",$system,$pileup,$system);
 
