@@ -26,6 +26,7 @@ if ($#ARGV < 0)
     print "parameters:\n";
     print "--build: <ana build>\n";
     print "--increment : submit jobs while processing running\n";
+    print "--memory : memory requirement with unit (MB)\n";
     print "--overwrite : overwrite exiting jobfiles\n";
     print "--pileup : collision rate (with unit, kHz, MHz)\n";
     print "--run: <runnumber>\n";

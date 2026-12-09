@@ -12,7 +12,7 @@ push(@fmrange,"ampt");
 push(@fmrange,"epos");
 #push(@fmrange,"cosmic");
 #push(@fmrange,"fm_0_488");
-#push(@fmrange,"fm_0_20");
+push(@fmrange,"fm_0_20");
 push(@fmrange,"Herwig");
 #push(@fmrange,"HF_pp200_signal");
 push(@fmrange,"JS_pp200_signal");
