@@ -24,6 +24,8 @@ if ($#ARGV < 0)
     print "parameters:\n";
     print "--build: <ana build>\n";
     print "--increment : submit jobs while processing running\n";
+    print "--memory : memory requirement with unit (MB)\n";
+    print "--overwrite : overwrite existing job files\n";
     print "--pileup : collision rate (with unit kHz)\n";
     print "--priority : job priority (default = 100)\n";
     print "--run: <runnumber>\n";
@@ -93,9 +95,9 @@ my $outfilelike = sprintf("sHijing_0_20fm_%s_bkg_0_20fm-",$pileup);
 
 my $dbh = DBI->connect("dbi:ODBC:FileCatalog","phnxrc") || die $DBI::errstr;
 $dbh->{LongReadLen}=2000; # full file paths need to fit in here
-my $getfiles = $dbh->prepare("select filename,segment from datasets where dsttype = 'DST_TRKR_G4HIT' and filename like '%$outfilelike%' and runnumber = $runnumber") || die $DBI::errstr;
+my $getfiles = $dbh->prepare("select filename,segment from datasets where runnumber = $runnumber and dsttype = 'DST_TRKR_G4HIT' and filename like '%$outfilelike%'") || die $DBI::errstr;
 my $chkfile = $dbh->prepare("select lfn from files where lfn=?") || die $DBI::errstr;
-my $gettruthfiles = $dbh->prepare("select filename,segment from datasets where dsttype = 'DST_TRUTH_G4HIT' and filename like '%$outfilelike%' and runnumber = $runnumber");
+my $gettruthfiles = $dbh->prepare("select filename,segment from datasets where  and runnumber = $runnumber and dsttype = 'DST_TRUTH_G4HIT' and filename like '%$outfilelike%'");
 my $nsubmit = 0;
 $getfiles->execute() || die $DBI::errstr;
 my $ncal = $getfiles->rows;
@@ -147,7 +149,7 @@ foreach my $segment (sort { $a <=> $b } keys %trkhash)
 	my $tstflag="";
 	if (defined $test)
 	{
-	    $tstflag="--test";
+	    $tstflag=sprintf(%s "--test",$tstflag);
 	}
 	if (defined $memory)
 	{

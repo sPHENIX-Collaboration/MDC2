@@ -45,10 +45,13 @@ printenv
 if [[ ! -z "$_CONDOR_SCRATCH_DIR" && -d $_CONDOR_SCRATCH_DIR ]]
 then
     cd $_CONDOR_SCRATCH_DIR # redundant but in case someone screw this up and we fill the home disk
-    perl getinputfiles.pl -dd $2
+    echo $2 > inputfiles.list
+    echo $3 >> inputfiles.list
+    perl getinputfiles.pl -dd --filelist inputfiles.list
     if [ $? -ne 0 ]
     then
-	echo error from getinputfiles.pl -dd $2, exiting
+	echo error from getinputfiles.pl -dd --filelist inputfiles.list, cat inputfiles.list and exiting
+	cat inputfiles.list
 	exit -1
     fi
 else
