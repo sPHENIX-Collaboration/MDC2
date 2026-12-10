@@ -3,9 +3,9 @@
 
 #include <GlobalVariables.C>
 
-#include <G4_Mbd.C>
 #include <G4_EPD.C>
 #include <G4_Input.C>
+#include <G4_Mbd.C>
 #include <G4_Production.C>
 #include <SaveGitTags.C>
 
@@ -15,20 +15,22 @@
 #include <fun4all/Fun4AllDstOutputManager.h>
 #include <fun4all/Fun4AllOutputManager.h>
 #include <fun4all/Fun4AllServer.h>
+#include <fun4all/Fun4AllUtils.h>
+#include <fun4all/SubsysReco.h>
 
 #include <phool/PHRandomSeed.h>
 #include <phool/recoConsts.h>
 
 R__LOAD_LIBRARY(libffamodules.so)
 R__LOAD_LIBRARY(libfun4all.so)
+R__LOAD_LIBRARY(libfun4allutils.so)
 
-  int Fun4All_G4_MBD_EPD(
+int Fun4All_G4_MBD_EPD(
     const int nEvents = 1,
-    const std::string &inputFile1 = "DST_BBC_G4HIT_sHijing_0_20fm_26kHz_bkg_0_20fm-0000000030-00000.root",
-    const std::string &inputFile2 = "DST_TRUTH_G4HIT_sHijing_0_20fm_26kHz_bkg_0_20fm-0000000030-00000.root",
+    const std::string &inputFile0 = "DST_BBC_G4HIT_sHijing_0_20fm_26kHz_bkg_0_20fm-0000000030-00000.root",
+    const std::string &inputFile1 = "DST_TRUTH_G4HIT_sHijing_0_20fm_26kHz_bkg_0_20fm-0000000030-00000.root",
     const std::string &outputFile = "DST_MBD_EPD_sHijing_0_20fm_26kHz_bkg_0_20fm-0000000030-00000.root",
     const std::string &outdir = ".",
-    const std::string &pileup = "26kHz",
     const std::string &cdbtag = "MDC2",
     const std::string &gitcommit = "none")
 {
@@ -59,7 +61,6 @@ R__LOAD_LIBRARY(libfun4all.so)
   //  rc->set_IntFlag("RANDOMSEED", 12345);
   std::pair<int, int> runseg = Fun4AllUtils::GetRunSegment(inputFile0);
   int runnumber = runseg.first;
-  int segment = abs(runseg.second);
 
   Enable::CDB = true;
   rc->set_StringFlag("CDB_GLOBALTAG", cdbtag);
@@ -77,8 +78,8 @@ R__LOAD_LIBRARY(libfun4all.so)
   // the simulations step completely. The G4Setup macro is only loaded to get information
   // about the number of layers used for the cell reco code
   Input::READHITS = true;
-  INPUTREADHITS::filename[0] = inputFile1;
-  INPUTREADHITS::filename[1] = inputFile2;
+  INPUTREADHITS::filename[0] = inputFile0;
+  INPUTREADHITS::filename[1] = inputFile1;
 
   //-----------------
   // Initialize the selected Input/Event generation
@@ -152,8 +153,8 @@ R__LOAD_LIBRARY(libfun4all.so)
   // if we run the particle generator and use 0 it'll run forever
   if (nEvents == 0 && !Input::HEPMC && !Input::READHITS)
   {
-    cout << "using 0 for number of events is a bad idea when using particle generators" << endl;
-    cout << "it will run forever, so I just return without running anything" << endl;
+    std::cout << "using 0 for number of events is a bad idea when using particle generators" << std::endl;
+    std::cout << "it will run forever, so I just return without running anything" << std::endl;
     return 0;
   }
 

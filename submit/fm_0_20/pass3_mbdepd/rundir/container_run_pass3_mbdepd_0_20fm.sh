@@ -14,25 +14,27 @@ echo running: $this_script $*
 # $1: number of output events
 # $2: mbd g4hits input file
 # $3: truth g4hits input file
-# $4: output directory
-# $5: build
-# $6: pileupstring
-# $7: run number
-# $8: sequence
-# $9: git commit id
+# $4: output file
+# $5: output directory
+# $6: build
+# $7: pileupstring
+# $8: run number
+# $9: sequence
+# $10: git commit id
 
 echo Arguments:
 echo arg1 \(output events\) : $1
 echo arg2 \(mbd g4hits file\): $2
 echo arg3 \(truth g4hits file\): $3
-echo arg4 \(output dir\): $4
-echo arg5 \(build\): $5
-echo arg6 \(pileupstring\): $6
-echo arg7 \(runnumber\): $7
-echo arg8 \(sequence\): $8
-echo arg9 \(git commit id\): $9
+echo arg4 \(output file\): $4
+echo arg5 \(output dir\): $5
+echo arg6 \(build\): $6
+echo arg7 \(pileupstring\): $7
+echo arg8 \(runnumber\): $8
+echo arg9 \(sequence\): $9
+echo arg10 \(git commit id\): ${10}
 
-anabuild=${5}
+anabuild=${6}
 
 source /opt/sphenix/core/bin/sphenix_setup.sh -n $anabuild
 
@@ -60,13 +62,13 @@ else
 fi
 
 
-runnumber=$(printf "%010d" $7)
-sequence=$(printf "%06d" $8)
+runnumber=$(printf "%010d" $8)
+sequence=$(printf "%06d" $9)
 
 filename=timing
 
-echo running root.exe -q -b Fun4All_G4_MBD_EPD.C\($1,\"$2\",\"$3\",\"$4\",\"$6\",\"$cdbtag\",\"$9\"\)
-root.exe -q -b  Fun4All_G4_MBD_EPD.C\($1,\"$2\",\"$3\",\"$4\",\"$6\",\"$cdbtag\",\"$9\"\)
+echo running root.exe -q -b Fun4All_G4_MBD_EPD.C\($1,\"$2\",\"$3\",\"$4\",\"$cdbtag\",\"${10}\"\)
+root.exe -q -b  Fun4All_G4_MBD_EPD.C\($1,\"$2\",\"$3\",\"$4\",\"$cdbtag\",\"${10}\"\)
 
 [[ -f copyscript.sh ]] && sh copyscript.sh
 
