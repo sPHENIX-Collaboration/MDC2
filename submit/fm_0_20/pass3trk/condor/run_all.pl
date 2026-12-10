@@ -97,7 +97,7 @@ my $dbh = DBI->connect("dbi:ODBC:FileCatalog","phnxrc") || die $DBI::errstr;
 $dbh->{LongReadLen}=2000; # full file paths need to fit in here
 my $getfiles = $dbh->prepare("select filename,segment from datasets where runnumber = $runnumber and dsttype = 'DST_TRKR_G4HIT' and filename like '%$outfilelike%'") || die $DBI::errstr;
 my $chkfile = $dbh->prepare("select lfn from files where lfn=?") || die $DBI::errstr;
-my $gettruthfiles = $dbh->prepare("select filename,segment from datasets where  and runnumber = $runnumber and dsttype = 'DST_TRUTH_G4HIT' and filename like '%$outfilelike%'");
+my $gettruthfiles = $dbh->prepare("select filename,segment from datasets where  runnumber = $runnumber and dsttype = 'DST_TRUTH_G4HIT' and filename like '%$outfilelike%'");
 my $nsubmit = 0;
 $getfiles->execute() || die $DBI::errstr;
 my $ncal = $getfiles->rows;
