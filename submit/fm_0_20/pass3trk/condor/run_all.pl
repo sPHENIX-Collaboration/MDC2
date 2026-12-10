@@ -149,7 +149,7 @@ foreach my $segment (sort { $a <=> $b } keys %trkhash)
 	my $tstflag="";
 	if (defined $test)
 	{
-	    $tstflag=sprintf(%s "--test",$tstflag);
+	    $tstflag=sprintf("%s --test",$tstflag);
 	}
 	if (defined $memory)
 	{

@@ -137,7 +137,7 @@ foreach my $segment (sort { $a <=> $b } keys %mbdhash)
 	my $tstflag="";
 	if (defined $test)
 	{
-	    $tstflag=sprintf(%s "--test",$tstflag);
+	    $tstflag=sprintf("%s --test",$tstflag);
 	}
 	if (defined $memory)
 	{

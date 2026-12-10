@@ -58,7 +58,7 @@ if (-f $jobfile)
 {
     if (defined $overwrite)
     {
-	print "rerunning  $jobfile\n";
+	print "overwriting $jobfile\n";
     }
     else
     {
