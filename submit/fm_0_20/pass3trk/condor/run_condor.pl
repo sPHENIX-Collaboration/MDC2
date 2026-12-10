@@ -6,7 +6,7 @@ use Getopt::Long;
 use File::Path;
 use File::Basename;
 
-my $memory = sprintf("12000MB");
+my $memory = sprintf("16000MB");
 my $overwrite;
 my $priority = 160;
 my $test;
