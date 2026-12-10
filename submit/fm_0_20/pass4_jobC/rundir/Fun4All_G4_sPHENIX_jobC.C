@@ -4,6 +4,7 @@
 #include <G4_Production.C>
 #include <Trkr_RecoInit.C>
 #include <Trkr_Reco.C>
+#include <SaveGitTags.C>
 
 #include <ffamodules/FlagHandler.h>
 #include <ffamodules/CDBInterface.h>
@@ -26,22 +27,37 @@ R__LOAD_LIBRARY(libfun4allutils.so)
 //________________________________________________________________________________________________
 int Fun4All_G4_sPHENIX_jobC(
   const int nEvents = 0,
-  const int nSkipEvents = 0,
-  const std::string &inputFile1 = "DST_TRACKSEEDS_sHijing_0_20fm_50kHz_bkg_0_20fm-0000000019-00000.root",
-  const std::string &inputFile2 = "DST_CALO_CLUSTER_sHijing_0_20fm_50kHz_bkg_0_20fm-0000000019-00000.root",
-  const std::string &outputFile = "DST_TRACKS_sHijing_0_20fm_50kHz_bkg_0_20fm-0000000019-00000.root",
+  const std::string &inputFile0 = "DST_TRACKSEEDS_sHijing_0_20fm_26kHz_bkg_0_20fm-0000000030-00000.root",
+  const std::string &inputFile1 = "DST_CALO_CLUSTER_sHijing_0_20fm_26kHz_bkg_0_20fm-0000000030-00000.root",
+  const std::string &outputFile = "DST_TRACKS_sHijing_0_20fm_26kHz_bkg_0_20fm-0000000030-00000.root",
   const std::string &outdir = ".",
-  const string &cdbtag = "MDC2_ana.412")
+    const std::string &cdbtag = "MDC2",
+    const std::string &gitcommit = "none")
 {
 
   // print inputs
   std::cout << "Fun4All_G4_sPHENIX_jobC - nEvents: " << nEvents << std::endl;
-  std::cout << "Fun4All_G4_sPHENIX_jobC - nSkipEvents: " << nSkipEvents << std::endl;
   std::cout << "Fun4All_G4_sPHENIX_jobC - seed inputFile: " << inputFile1 << std::endl;
   std::cout << "Fun4All_G4_sPHENIX_jobC - cluster inputFile: " << inputFile2 << std::endl;
   std::cout << "Fun4All_G4_sPHENIX_jobC - outputFile: " << outputFile << std::endl;
 
+  Fun4AllServer *se = Fun4AllServer::instance();
+  se->Verbosity(1);
+  if (gitcommit != "none")
+  {
+    SaveGitTags(gitcommit);
+  }
+  else
+  {
+    SaveGitTags();
+  }
   recoConsts *rc = recoConsts::instance();
+  // make sure to printout random seeds for reproducibility
+  PHRandomSeed::Verbosity(1);
+
+  std::pair<int, int> runseg = Fun4AllUtils::GetRunSegment(inputFile0);
+  int runnumber = runseg.first;
+  int segment = abs(runseg.second);
 
   //===============
   // conditions DB flags
@@ -50,7 +66,8 @@ int Fun4All_G4_sPHENIX_jobC(
   // tag
   rc->set_StringFlag("CDB_GLOBALTAG",cdbtag);
   // 64 bit timestamp
-  rc->set_uint64Flag("TIMESTAMP",CDB::timestamp);
+  rc->set_uint64Flag("TIMESTAMP", runnumber);
+  CDBInterface::instance()->Verbosity(1);
 
   // set up production relatedstuff
   Enable::PRODUCTION = true;
@@ -77,12 +94,6 @@ int Fun4All_G4_sPHENIX_jobC(
   // tracking configuration
   G4TRACKING::use_full_truth_track_seeding = false;
 
-  // server
-  auto se = Fun4AllServer::instance();
-  se->Verbosity(1);
-
-  // make sure to printout random seeds for reproducibility
-  PHRandomSeed::Verbosity(1);
 
   FlagHandler *flag = new FlagHandler();
   se->registerSubsystem(flag);
@@ -103,10 +114,10 @@ int Fun4All_G4_sPHENIX_jobC(
 
   // input manager
   auto in = new Fun4AllDstInputManager("DSTin1");
-  in->fileopen(inputFile1);
+  in->fileopen(inputFile0);
   se->registerInputManager(in);
   in = new Fun4AllDstInputManager("DSTin2");
-  in->fileopen(inputFile2);
+  in->fileopen(inputFile1);
   se->registerInputManager(in);
 
   if (Enable::PRODUCTION)
