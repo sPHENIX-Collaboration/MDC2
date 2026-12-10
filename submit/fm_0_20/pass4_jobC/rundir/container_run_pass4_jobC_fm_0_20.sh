@@ -14,25 +14,27 @@ echo running: $this_script $*
 # $1: number of output events
 # $2: trkr seed input file
 # $3: cluster input file
-# $4: output directory
-# $5: build
-# $6: pileupstring
-# $7: run number
-# $8: sequence
-# $9: git commit id
+# $4: output file
+# $5: output directory
+# $6: build
+# $7: pileupstring
+# $8: run number
+# $9: sequence
+# $10: git commit id
 
 echo Arguments:
 echo arg1 \(output events\) : $1
 echo arg2 \(trkr seed file\): $2
 echo arg3 \(cluster file\): $3
-echo arg4 \(output dir\): $4
-echo arg5 \(build\): $5
-echo arg6 \(pileupstring\): $6
-echo arg7 \(runnumber\): $7
-echo arg8 \(sequence\): $8
-echo arg9 \(git commit id\): $9
+echo arg4 \(output file\): $4
+echo arg5 \(output dir\): $5
+echo arg6 \(build\): $6
+echo arg7 \(pileupstring\): $7
+echo arg8 \(runnumber\): $8
+echo arg9 \(sequence\): $9
+echo arg10 \(git commit id\): ${10}
 
-anabuild=${5}
+anabuild=${6}
 
 source /opt/sphenix/core/bin/sphenix_setup.sh -n $anabuild
 
@@ -65,8 +67,8 @@ sequence=$(printf "%06d" $8)
 
 filename=timing
 
-echo running root.exe -q -b Fun4All_G4_sPHENIX_jobC.C\($1,\"$2\",\"$3\",\"$4\",\"$cdbtag\",\"$9\"\)
-root.exe -q -b  Fun4All_G4_sPHENIX_jobC.C\($1,\"$2\",\"$3\",\"$4\",\"$cdbtag\",\"$9\"\)
+echo running root.exe -q -b Fun4All_G4_sPHENIX_jobC.C\($1,\"$2\",\"$3\",\"$4\",\"$5\",\"$cdbtag\",\"${10}\"\)
+root.exe -q -b  Fun4All_G4_sPHENIX_jobC.C\($1,\"$2\",\"$3\",\"$4\",\"$5\",\"$cdbtag\",\"${10}\"\)
 
 [[ -f copyscript.sh ]] && sh copyscript.sh
 
