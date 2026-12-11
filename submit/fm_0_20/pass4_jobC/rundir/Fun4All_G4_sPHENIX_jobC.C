@@ -15,6 +15,8 @@
 #include <fun4all/Fun4AllServer.h>
 #include <fun4all/Fun4AllDstInputManager.h>
 #include <fun4all/Fun4AllDstOutputManager.h>
+#include <fun4all/Fun4AllUtils.h>
+#include <fun4all/SubsysReco.h>
 
 #include <phool/PHRandomSeed.h>
 #include <phool/recoConsts.h>
@@ -37,8 +39,8 @@ int Fun4All_G4_sPHENIX_jobC(
 
   // print inputs
   std::cout << "Fun4All_G4_sPHENIX_jobC - nEvents: " << nEvents << std::endl;
-  std::cout << "Fun4All_G4_sPHENIX_jobC - seed inputFile: " << inputFile1 << std::endl;
-  std::cout << "Fun4All_G4_sPHENIX_jobC - cluster inputFile: " << inputFile2 << std::endl;
+  std::cout << "Fun4All_G4_sPHENIX_jobC - seed inputFile: " << inputFile0 << std::endl;
+  std::cout << "Fun4All_G4_sPHENIX_jobC - cluster inputFile: " << inputFile1 << std::endl;
   std::cout << "Fun4All_G4_sPHENIX_jobC - outputFile: " << outputFile << std::endl;
 
   Fun4AllServer *se = Fun4AllServer::instance();
