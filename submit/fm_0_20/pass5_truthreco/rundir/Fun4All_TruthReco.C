@@ -54,7 +54,7 @@ void Fun4All_TruthReco(
 
   recoConsts *rc = recoConsts::instance();
 
-  std::pair<int, int> runseg = Fun4AllUtils::GetRunSegment(inputFile0);
+  std::pair<int, int> runseg = Fun4AllUtils::GetRunSegment(dst_trkr_g4hit);
   int runnumber = runseg.first;
   //===============
   // conditions DB flags
