@@ -29,7 +29,7 @@ R__LOAD_LIBRARY(libfun4allutils.so)
 void Fun4All_TruthReco(
     const int nEvents = 0,
     const std::string &dst_trkr_g4hit = "DST_TRKR_G4HIT_sHijing_0_20fm_26kHz_bkg_0_20fm-0000000030-00000.root",
-    const std::string &dst_trkr_cluster = "DST_TRKR_CLUSTER_sHijing_0_20fm_26kHz_bkg_0_20fm-0000000030-00000.root",
+    const std::string &dst_trkr_cluster = "DST_TRACKSEEDS_sHijing_0_20fm_26kHz_bkg_0_20fm-0000000030-00000.root",
     const std::string &dst_tracks = "DST_TRACKS_sHijing_0_20fm_26kHz_bkg_0_20fm-0000000030-00000.root",
     const std::string &dst_truth = "DST_TRUTH_sHijing_0_20fm_26kHz_bkg_0_20fm-0000000030-00000.root",
     const std::string &outputFile = "DST_TRUTH_RECO_sHijing_0_20fm_26kHz_bkg_0_20fm-0000000030-00000.root",

@@ -91,7 +91,7 @@ $dbh->{LongReadLen}=2000; # full file paths need to fit in here
 my $outfilelike = sprintf("sHijing_0_20fm_%s_bkg_0_20fm-",$pileup);
 
 my $getfiles = $dbh->prepare("select filename,segment from datasets where runnumber = $runnumber and dsttype = 'DST_TRKR_G4HIT' and filename like '%$outfilelike%'") || die $DBI::errstr;
-my $getclusterfiles = $dbh->prepare("select filename,segment from datasets where runnumber = $runnumber and dsttype = 'DST_TRKR_CLUSTER' and filename like '%$outfilelike%'") || die $DBI::errstr;
+my $getclusterfiles = $dbh->prepare("select filename,segment from datasets where runnumber = $runnumber and dsttype = 'DST_TRACKSEEDS' and filename like '%$outfilelike%'") || die $DBI::errstr;
 my $gettrackfiles = $dbh->prepare("select filename,segment from datasets where runnumber = $runnumber and dsttype = 'DST_TRACKS' and filename like '%$outfilelike%'") || die $DBI::errstr;
 my $gettruthfiles = $dbh->prepare("select filename,segment from datasets where runnumber = $runnumber and dsttype = 'DST_TRUTH' and filename like '%$outfilelike%'") || die $DBI::errstr;
 
