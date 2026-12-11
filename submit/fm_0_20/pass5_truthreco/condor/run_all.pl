@@ -10,18 +10,24 @@ use DBI;
 
 my $build;
 my $incremental;
+my $memory;
 my $outevents = 0;
 my $overwrite;
+my $pileup;
+my $priority = 100;
 my $runnumber;
-my $shared;
 my $test;
-GetOptions("build:s" => \$build, "increment"=>\$incremental, "overwrite"=>\$overwrite, "run:i" =>\$runnumber, "shared" => \$shared, "test"=>\$test);
+GetOptions("build:s" => \$build, "increment"=>\$incremental,  "memory:s"=>\$memory, "overwrite" => \$overwrite, "pileup:s" => \$pileup, "priority:i"=>\$priority, "run:i" =>\$runnumber, "test"=>\$test);
 if ($#ARGV < 0)
 {
     print "usage: run_all.pl <number of jobs>\n";
     print "parameters:\n";
     print "--build: <ana build>\n";
     print "--increment : submit jobs while processing running\n";
+    print "--memory : memory requirement with unit (MB)\n";
+    print "--overwrite : overwrite existing job files\n";
+    print "--pileup : collision rate (with unit kHz)\n";
+    print "--priority : job priority (default = 100)\n";
     print "--run: <runnumber>\n";
     print "--shared : submit jobs to shared pool\n";
     print "--test : dryrun - create jobfiles\n";
@@ -31,9 +37,14 @@ my $isbad = 0;
 
 my $hostname = `hostname`;
 chomp $hostname;
-if ($hostname !~ /phnxsub/)
+if ($hostname !~ /sphnxprod/)
 {
-    print "submit only from phnxsub hosts\n";
+    print "submit only from sphnxprod hosts\n";
+    $isbad = 1;
+}
+if (! defined $pileup)
+{
+    print "need pileup (with unit kHz)\n";
     $isbad = 1;
 }
 if (! defined $runnumber)
@@ -60,8 +71,6 @@ if ($isbad > 0)
 
 my $maxsubmit = $ARGV[0];
 
-my $outfilelike = sprintf("sHijing_0_20fm_50kHz_bkg_0_20fm");
-
 my $condorlistfile =  sprintf("condor.list");
 if (-f $condorlistfile)
 {
@@ -70,7 +79,7 @@ if (-f $condorlistfile)
 
 my $outdir = `cat outdir.txt`;
 chomp $outdir;
-$outdir = sprintf("%s/run%04d",$outdir,$runnumber);
+$outdir = sprintf("%s/run%04d/%s",$outdir,$runnumber,lc $pileup);
 if (! -d $outdir)
 {
     mkpath($outdir);
@@ -79,10 +88,12 @@ if (! -d $outdir)
 my $dbh = DBI->connect("dbi:ODBC:FileCatalog","phnxrc") || die $DBI::errstr;
 $dbh->{LongReadLen}=2000; # full file paths need to fit in here
 
-my $getfiles = $dbh->prepare("select filename,segment from datasets where dsttype = 'DST_TRKR_G4HIT' and filename like 'DST_TRKR_G4HIT_$outfilelike%' and runnumber = $runnumber") || die $DBI::errstr;
-my $getclusterfiles = $dbh->prepare("select filename,segment from datasets where dsttype = 'DST_TRKR_CLUSTER' and filename like 'DST_TRKR_CLUSTER_$outfilelike%' and runnumber = $runnumber") || die $DBI::errstr;
-my $gettrackfiles = $dbh->prepare("select filename,segment from datasets where dsttype = 'DST_TRACKS' and filename like 'DST_TRACKS_$outfilelike%' and runnumber = $runnumber") || die $DBI::errstr;
-my $gettruthfiles = $dbh->prepare("select filename,segment from datasets where dsttype = 'DST_TRUTH' and filename like 'DST_TRUTH_$outfilelike%' and runnumber = $runnumber") || die $DBI::errstr;
+my $outfilelike = sprintf("sHijing_0_20fm_%s_bkg_0_20fm-",$pileup);
+
+my $getfiles = $dbh->prepare("select filename,segment from datasets where runnumber = $runnumber and dsttype = 'DST_TRKR_G4HIT' and filename like '%$outfilelike%'") || die $DBI::errstr;
+my $getclusterfiles = $dbh->prepare("select filename,segment from datasets where runnumber = $runnumber and dsttype = 'DST_TRKR_CLUSTER' and filename like '%$outfilelike%'") || die $DBI::errstr;
+my $gettrackfiles = $dbh->prepare("select filename,segment from datasets where runnumber = $runnumber and dsttype = 'DST_TRACKS' and filename like '%$outfilelike%'") || die $DBI::errstr;
+my $gettruthfiles = $dbh->prepare("select filename,segment from datasets where runnumber = $runnumber and dsttype = 'DST_TRUTH' and filename like '%$outfilelike%'") || die $DBI::errstr;
 
 my $chkfile = $dbh->prepare("select lfn from files where lfn=?") || die $DBI::errstr;
 
@@ -148,7 +159,7 @@ foreach my $segment (sort { $a <=> $b } keys %trackhash)
     {
 	my $runnumber = int($2);
 	my $segment = int($3);
-        my $outfilename =  sprintf("DST_TRUTH_RECO_%s-%010d-%06d.root",$outfilelike,$runnumber,$segment);
+        my $outfilename =  sprintf("DST_TRUTH_RECO_%s%010d-%06d.root",$outfilelike,$runnumber,$segment);
 	$chkfile->execute($outfilename);
 	if ($chkfile->rows > 0)
 	{
@@ -163,7 +174,7 @@ foreach my $segment (sort { $a <=> $b } keys %trackhash)
 	{
 	    $tstflag="--overwrite";
 	}
-	my $subcmd = sprintf("perl run_condor.pl %d %s %s %s %s %s %s %s %d %d %s", $outevents, $g4hithash{sprintf("%06d",$segment)}, $clusterhash{sprintf("%06d",$segment)}, $trackhash{sprintf("%06d",$segment)}, $truthhash{sprintf("%06d",$segment)}, $outfilename, $outdir, $build, $runnumber, $segment, $tstflag);
+	my $subcmd = sprintf("perl run_condor.pl %d %s %s %s %s %s %s %s %s %d %d %s", $outevents, $g4hithash{sprintf("%06d",$segment)}, $clusterhash{sprintf("%06d",$segment)}, $trackhash{sprintf("%06d",$segment)}, $truthhash{sprintf("%06d",$segment)}, $outfilename, $outdir, $build, $pileup, $runnumber, $segment, $tstflag);
 	print "cmd: $subcmd\n";
 	system($subcmd);
 	my $exit_value  = $? >> 8;
@@ -191,10 +202,6 @@ $chkfile->finish();
 $dbh->disconnect;
 
 my $jobfile = sprintf("condor.job");
-if (defined $shared)
-{
- $jobfile = sprintf("condor.job.shared");
-}
 if (-f $condorlistfile)
 {
     if (defined $test)
