@@ -62,8 +62,8 @@ else
 fi
 
 
-runnumber=$(printf "%010d" $7)
-sequence=$(printf "%06d" $8)
+runnumber=$(printf "%010d" $8)
+sequence=$(printf "%06d" $9)
 
 filename=timing
 
@@ -72,7 +72,7 @@ root.exe -q -b  Fun4All_G4_sPHENIX_jobC.C\($1,\"$2\",\"$3\",\"$4\",\"$5\",\"$cdb
 
 [[ -f copyscript.sh ]] && sh copyscript.sh
 
-timedirname=/sphenix/sim/sim01/sphnxpro/mdc2/logs/fm_0_20/pass4_jobC/timing.run${7}/${6}
+timedirname=/sphenix/sim/sim01/sphnxpro/mdc2/logs/fm_0_20/pass4_jobC/timing.run${8}/${7}
 
 [ ! -d $timedirname ] &&  mkdir -p $timedirname
 

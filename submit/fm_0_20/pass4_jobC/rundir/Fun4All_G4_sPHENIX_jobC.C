@@ -137,10 +137,6 @@ int Fun4All_G4_sPHENIX_jobC(
   out->AddNode("SvtxVertexMap");
   se->registerOutputManager(out);
 
-  // skip events if any specified
-  if( nSkipEvents > 0 )
-  { se->skip( nSkipEvents ); }
-
   // process events
   se->run(nEvents);
 
