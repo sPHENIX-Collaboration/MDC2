@@ -41,6 +41,7 @@ if ($sequence < 100)
 {
     $baseprio = $baseprio + 100;
 }
+my $batchname = sprintf("%s %s",basename($executable),$pileup);
 my $condorlistfile = sprintf("condor.list");
 my $suffix = sprintf("%010d-%06d",$runnumber,$sequence);
 my $logdir = sprintf("%s/log/run%d/%s",$localdir,$runnumber,$pileup);
