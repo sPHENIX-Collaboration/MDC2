@@ -16,6 +16,7 @@
 
 #include <ffamodules/CDBInterface.h>
 #include <ffamodules/FlagHandler.h>
+#include <ffamodules/HeadReco.h>
 
 #include <fun4allutils/TimerStats.h>
 
@@ -49,8 +50,8 @@ R__LOAD_LIBRARY(libfun4allutils.so)
 
 void Fun4All_G4_Calo(
   const int nEvents = 1,
-  const std::string &inputFile0 = "DST_CALO_G4HIT_Herwig_MB_200kHz-0000000029-000000.root",
-  const std::string &outputFile = "DST_CALO_CLUSTER_Herwig_MB_200kHz-0000000029-000000.root",
+  const std::string &inputFile0 = "DST_CALO_G4HIT_pythia8_Detroit_200kHz-0000000029-000000.root",
+  const std::string &outputFile = "DST_CALO_CLUSTER_pythia8_Detroit_200kHz-0000000029-000000.root",
   const std::string &outdir = ".",
   const std::string &cdbtag = "MDC2",
   const std::string &gitcommit = "none")
@@ -82,8 +83,9 @@ void Fun4All_G4_Calo(
   {
     SaveGitTags();
   }
-  std::pair<int, int> runseg = Fun4AllUtils::GetRunSegment(inputFile0);
+  std::pair<int, int> runseg = Fun4AllUtils::GetRunSegment(outputFile);
   int runnumber = runseg.first;
+  rc->set_IntFlag("RUNNUMBER",runnumber);
   //  int segment = runseg.second;
 
   //===============
@@ -118,6 +120,9 @@ void Fun4All_G4_Calo(
 
   // register all input generators with Fun4All
   InputRegister();
+
+  HeadReco *head = new HeadReco();
+  se->registerSubsystem(head);
 
   // register the flag handling
   FlagHandler *flag = new FlagHandler();
@@ -161,12 +166,12 @@ void Fun4All_G4_Calo(
   // get seed
   unsigned int seed = PHRandomSeed();
   randGen.SetSeed(seed);
-  // a int from 0 to 3259
-  int sequence = randGen.Integer(3260);
 
-  int pedestalrun = 54256;
-  std::string pedestalname = std::format("pedestal-{:08}-{:05}.root",pedestalrun, sequence);
+  std::pair<int, int> pedestalrun = getCaloPedestalRun(runnumber);
+  int sequence = randGen.Integer(pedestalrun.second);
 
+  std::string pedestalname = std::format("pedestal-{:08}-{:05}.root",pedestalrun.first, sequence);
+  std::cout << "file: " << pedestalname << ", number of files: " << pedestalrun.second << std::endl;
   Fun4AllInputManager *hitsin = new Fun4AllNoSyncDstInputManager("DST2");
   hitsin->NoRunTTree(); // suppress error message about missing T1 TTree
   hitsin->AddFile(pedestalname);
