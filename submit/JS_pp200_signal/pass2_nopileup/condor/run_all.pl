@@ -11,6 +11,7 @@ use DBI;
 my $build;
 my $incremental;
 my $outevents = 0;
+my $outrunnumber;
 my $overwrite;
 my $runnumber;
 my $disable_calo;
@@ -22,7 +23,7 @@ my $enable_trk = 0;
 my $memory = "1000MB";
 my $shared;
 my $test;
-GetOptions("build:s" => \$build, "disable_calo" => \$disable_calo, "disable_mbd" => \$disable_mbd, "disable_trk" => \$disable_trk, "increment"=>\$incremental, "overwrite" => \$overwrite, "run:i" =>\$runnumber, "shared" => \$shared, "test"=>\$test);
+GetOptions("build:s" => \$build, "disable_calo" => \$disable_calo, "disable_mbd" => \$disable_mbd, "disable_trk" => \$disable_trk, "increment"=>\$incremental, "outrunnumber" => \$outrunnumber, "overwrite" => \$overwrite, "run:i" =>\$runnumber, "shared" => \$shared, "test"=>\$test);
 if ($#ARGV < 1)
 {
     print "usage: run_all.pl <number of jobs> <\"Eta3\", \"Eta8\", \"Jet3\", \"Jet5\", \"Jet8\", \"Jet10\", \"Jet12\", \"Jet15\", \"Jet20\", \"Jet30\", \"Jet40\", \"Jet50\", \"Jet60\", \"Jet70\", \"Jet80\", \"PhotonJet\", \"PhotonJet3\", \"PhotonJet5\", \"PhotonJet10\", \"PhotonJet20\", \"Detroit\" production>\n";
@@ -32,6 +33,7 @@ if ($#ARGV < 1)
     print "--disable_mbd: disable mbd reconstruction\n";
     print "--disable_trk: disable trk reconstruction\n";
     print "--increment : submit jobs while processing running\n";
+    print "--outrunnumber: <run number of output file>\n";
     print "--overwrite : overwrite existing job files\n";
     print "--run: <runnumber>\n";
     print "--shared : submit jobs to shared pool\n";
@@ -164,6 +166,10 @@ while (my @res = $getfiles->fetchrow_array())
     if ($lfn =~ /(\S+)-(\d+)-(\d+).*\..*/ )
     {
 	my $runnumber = int($2);
+	if (defined $outrunnumber)
+	{
+	    $runnumber = $outrunnumber;
+	}
 	my $segment = int($3);
         my $foundall = 1;
 	foreach my $type (sort keys %outfiletype)
