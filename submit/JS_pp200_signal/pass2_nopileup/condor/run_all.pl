@@ -21,9 +21,9 @@ my $enable_calo = 0;
 my $enable_mbd = 0;
 my $enable_trk = 0;
 my $memory = "1000MB";
-my $shared;
+my $priority = 100;
 my $test;
-GetOptions("build:s" => \$build, "disable_calo" => \$disable_calo, "disable_mbd" => \$disable_mbd, "disable_trk" => \$disable_trk, "increment"=>\$incremental, "outrunnumber" => \$outrunnumber, "overwrite" => \$overwrite, "run:i" =>\$runnumber, "shared" => \$shared, "test"=>\$test);
+GetOptions("build:s" => \$build, "disable_calo" => \$disable_calo, "disable_mbd" => \$disable_mbd, "disable_trk" => \$disable_trk, "increment"=>\$incremental, "outrunnumber:i" => \$outrunnumber, "overwrite" => \$overwrite, "priority:i"=>\$priority, "run:i" =>\$runnumber, "test"=>\$test);
 if ($#ARGV < 1)
 {
     print "usage: run_all.pl <number of jobs> <\"Eta3\", \"Eta8\", \"Jet3\", \"Jet5\", \"Jet8\", \"Jet10\", \"Jet12\", \"Jet15\", \"Jet20\", \"Jet30\", \"Jet40\", \"Jet50\", \"Jet60\", \"Jet70\", \"Jet80\", \"PhotonJet\", \"PhotonJet3\", \"PhotonJet5\", \"PhotonJet10\", \"PhotonJet20\", \"Detroit\" production>\n";
@@ -35,8 +35,8 @@ if ($#ARGV < 1)
     print "--increment : submit jobs while processing running\n";
     print "--outrunnumber: <run number of output file>\n";
     print "--overwrite : overwrite existing job files\n";
+    print "--priority : job priority\n";
     print "--run: <runnumber>\n";
-    print "--shared : submit jobs to shared pool\n";
     print "--test : dryrun - create jobfiles\n";
     exit(1);
 }
@@ -97,6 +97,7 @@ if ($jettrigger  ne "Eta3" &&
     $jettrigger  ne "PhotonJet20" &&
     $jettrigger  ne "Detroit")
 {
+    print "got $jettrigger as second argument\n";
     print "second argument has to be Eta3, Eta8, Jet3, Jet5, Jet8, Jet10, Jet12, Jet20, Jet30, Jet40, Jet50, Jet60, Jet70, Jet80, PhotonJet, PhotonJet3, PhotonJet5, PhotonJet10, PhotonJet20 or Detroit\n";
     exit(1);
 }
@@ -204,6 +205,10 @@ while (my @res = $getfiles->fetchrow_array())
 	{
 	    $tstflag= sprintf("%s --memory %s", $tstflag,$memory);
 	}
+	if (defined $priority)
+	{
+	    $tstflag = sprintf("%s --priority %s",$tstflag, $priority)
+	}
 	    
 	my $calooutfilename = sprintf("DST_CALO_CLUSTER_pythia8_%s-%010d-%06d.root",$jettrigger,$runnumber,$segment);
 	my $globaloutfilename = sprintf("DST_MBD_EPD_pythia8_%s-%010d-%06d.root",$jettrigger,$runnumber,$segment);
@@ -236,10 +241,6 @@ $chkfile->finish();
 $dbh->disconnect;
 
 my $jobfile = sprintf("condor.job");
-if (defined $shared)
-{
-    $jobfile = sprintf("condor.job.shared");
-}
 if (-f $condorlistfile)
 {
     if (defined $test)

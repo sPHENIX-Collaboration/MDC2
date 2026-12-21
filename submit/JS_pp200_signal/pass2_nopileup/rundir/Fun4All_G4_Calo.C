@@ -171,7 +171,7 @@ void Fun4All_G4_Calo(
   int sequence = randGen.Integer(pedestalrun.second);
 
   std::string pedestalname = std::format("pedestal-{:08}-{:05}.root",pedestalrun.first, sequence);
-  std::cout << "file: " << pedestalname << ", number of files: " << pedestalrun.second << std::endl;
+  std::cout << "Pedestal File: " << pedestalname << std::endl;
   Fun4AllInputManager *hitsin = new Fun4AllNoSyncDstInputManager("DST2");
   hitsin->NoRunTTree(); // suppress error message about missing T1 TTree
   hitsin->AddFile(pedestalname);
