@@ -130,7 +130,7 @@ elsif ($system == 4)
     $systemstring_g4hits = "sHijing_0_20fm";
     if (! defined $nopileup)
     {
-	$systemstring = sprintf("%s_50kHz_bkg_0_20fm",$systemstring_g4hits);
+	$systemstring = sprintf("%s_26kHz_bkg_0_20fm",$systemstring_g4hits);
     }
     else
     {
