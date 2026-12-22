@@ -64,6 +64,14 @@ my $maxsubmit = $ARGV[0];
 my $jettrigger = $ARGV[1];
 my $filetype="Herwig";
 if ($jettrigger  ne "MB" &&
+    $jettrigger  ne "Jet5" &&
+    $jettrigger  ne "Jet12" &&
+    $jettrigger  ne "Jet15" &&
+    $jettrigger  ne "Jet20" &&
+    $jettrigger  ne "Jet30" &&
+    $jettrigger  ne "Jet40" &&
+    $jettrigger  ne "Jet50" &&
+    $jettrigger  ne "Jet60" &&
     $jettrigger  ne "PhotonJet5" &&
     $jettrigger  ne "PhotonJet5Frag" &&
     $jettrigger  ne "PhotonJet10" &&
@@ -71,7 +79,7 @@ if ($jettrigger  ne "MB" &&
     $jettrigger  ne "PhotonJet20" &&
     $jettrigger  ne "PhotonJet20Frag")
 {
-    print "second argument has to be MB, PhotonJet5, PhotonJet5Frag, PhotonJet10, PhotonJet10Frag, PhotonJet20 or PhotonJet20Frag\n";
+    print "second argument has to be MB, Jet5, Jet12, Jet15, Jet20, Jet30, Jet40, Jet50, Jet60, PhotonJet5, PhotonJet5Frag, PhotonJet10, PhotonJet10Frag, PhotonJet20 or PhotonJet20Frag\n";
     exit(1);
 }
 
