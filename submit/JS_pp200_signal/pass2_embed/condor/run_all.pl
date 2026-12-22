@@ -13,9 +13,11 @@ my $incremental;
 my $fm = "0_20fm";
 my $outevents = 0;
 my $overwrite;
+my $pileup;
+my $priority = 100;
 my $runnumber;
 my $test;
-GetOptions("build:s" => \$build, "fm:s" =>\$fm, "increment"=>\$incremental, "overwrite"=> \$overwrite, "run:i" =>\$runnumber, "test"=>\$test);
+GetOptions("build:s" => \$build, "fm:s" =>\$fm, "increment"=>\$incremental, "overwrite"=> \$overwrite, "pileup:s" => \$pileup, "priority:i"=>\$priority, "run:i" =>\$runnumber, "test"=>\$test);
 if ($#ARGV < 1)
 {
     print "usage: run_all.pl <number of jobs> <\"Jet10\">, <\"Jet15\">, <\"Jet20\">, <\"Jet30\">, <\"Jet40\">, <\"Jet50\">, <\"PhotonJet\">, <\"PhotonJet5\">, <\"PhotonJet10\">, <\"PhotonJet20\">, <\"Detroit\"> production>\n";
@@ -24,6 +26,8 @@ if ($#ARGV < 1)
     print "--fm : fermi range for embedding\n";
     print "--increment : submit jobs while processing running\n";
     print "--overwrite : overwrite exiting jobfiles\n";
+    print "--pileup : collision rate (with unit kHz)\n";
+    print "--priority : job priority\n";
     print "--run: <runnumber>\n";
     print "--test : dryrun - create jobfiles\n";
     exit(1);
@@ -35,6 +39,11 @@ chomp $hostname;
 if ($hostname !~ /sphnxprod/)
 {
     print "submit only from sphnxprod hosts\n";
+    $isbad = 1;
+}
+if (! defined $pileup)
+{
+    print "need pileup (with unit kHz)\n";
     $isbad = 1;
 }
 if (! defined $runnumber)
@@ -77,7 +86,7 @@ if ($jettrigger  ne "Jet10" &&
     exit(1);
 }
 
-my $embedfilelike = sprintf("sHijing_%s_50kHz_bkg_0_20fm",$fm);
+my $embedfilelike = sprintf("sHijing_%s_%s_bkg_0_20fm",$fm,$pileup);
 my $outfilelike = sprintf("pythia8_%s_%s",$jettrigger,$embedfilelike);
 
 my $condorlistfile =  sprintf("condor.list");
@@ -88,7 +97,7 @@ if (-f $condorlistfile)
 
 my $outdir = `cat outdir.txt`;
 chomp $outdir;
-$outdir = sprintf("%s/%s/run%04d/%s",$outdir,$fm,$runnumber,lc $jettrigger);
+$outdir = sprintf("%s/%s/run%04d/%s/%s",$outdir,$fm,$runnumber,lc $pileup,lc $jettrigger);
 if (! -d $outdir)
 {
   mkpath($outdir);
@@ -105,7 +114,7 @@ $dbh->{LongReadLen}=2000; # full file paths need to fit in here
 my $nsubmit = 0;
 
 my %trkhash = ();
-my $getfiles = $dbh->prepare("select filename,segment from datasets where dsttype = 'DST_TRKR_G4HIT' and filename like 'DST_TRKR_G4HIT_$embedfilelike%' and runnumber = $runnumber order by segment") || die $DBI::errstr;
+my $getfiles = $dbh->prepare("select filename,segment from datasets where runnumber = $runnumber and dsttype = 'DST_TRKR_G4HIT' and filename like 'DST_TRKR_G4HIT_$embedfilelike%'") || die $DBI::errstr;
 my $chkfile = $dbh->prepare("select lfn from files where lfn=?") || die $DBI::errstr;
 $getfiles->execute() || die $DBI::errstr;
 my $ncal = $getfiles->rows;
@@ -116,7 +125,7 @@ while (my @res = $getfiles->fetchrow_array())
 $getfiles->finish();
 
 my %truthhash = ();
-my $gettruthfiles = $dbh->prepare("select filename,segment from datasets where dsttype = 'DST_TRUTH_G4HIT' and filename like 'DST_TRUTH_G4HIT_$embedfilelike%' and runnumber = $runnumber");
+my $gettruthfiles = $dbh->prepare("select filename,segment from datasets where runnumber = $runnumber and dsttype = 'DST_TRUTH_G4HIT' and filename like 'DST_TRUTH_G4HIT_$embedfilelike%'");
 $gettruthfiles->execute() || die $DBI::errstr;
 my $ntruth = $gettruthfiles->rows;
 while (my @res = $gettruthfiles->fetchrow_array())
@@ -126,7 +135,7 @@ while (my @res = $gettruthfiles->fetchrow_array())
 $gettruthfiles->finish();
 
 my %bbchash = ();
-my $getbbcfiles = $dbh->prepare("select filename,segment from datasets where dsttype = 'DST_BBC_G4HIT' and filename like 'DST_BBC_G4HIT_$embedfilelike%' and runnumber = $runnumber");
+my $getbbcfiles = $dbh->prepare("select filename,segment from datasets where runnumber = $runnumber and dsttype = 'DST_BBC_G4HIT' and filename like 'DST_BBC_G4HIT_$embedfilelike%'");
 $getbbcfiles->execute() || die $DBI::errstr;
 my $nbbc = $getbbcfiles->rows;
 while (my @res = $getbbcfiles->fetchrow_array())
@@ -136,7 +145,7 @@ while (my @res = $getbbcfiles->fetchrow_array())
 $getbbcfiles->finish();
 
 my %calohash = ();
-my $getcalofiles = $dbh->prepare("select filename,segment from datasets where dsttype = 'DST_CALO_G4HIT' and filename like 'DST_CALO_G4HIT_$embedfilelike%' and runnumber = $runnumber");
+my $getcalofiles = $dbh->prepare("select filename,segment from datasets where runnumber = $runnumber and dsttype = 'DST_CALO_G4HIT' and filename like 'DST_CALO_G4HIT_$embedfilelike%'");
 $getcalofiles->execute() || die $DBI::errstr;
 my $ncalo = $getcalofiles->rows;
 while (my @res = $getcalofiles->fetchrow_array())
@@ -195,7 +204,11 @@ foreach my $segment (sort { $a <=> $b } keys %trkhash)
 	{
 	    $tstflag="--overwrite";
 	}
-	my $subcmd = sprintf("perl run_condor.pl %d %s %s %s %s %s %s %s %d %d %s %s", $outevents, $jettrigger, $lfn, $bbchash{sprintf("%06d",$segment)}, $calohash{sprintf("%06d",$segment)}, $truthhash{sprintf("%06d",$segment)}, $outdir, $build, $runnumber, $segment, $fm, $tstflag);
+	if (defined $priority)
+	{
+	    $tstflag = sprintf("%s --priority %s",$tstflag, $priority)
+	}
+	my $subcmd = sprintf("perl run_condor.pl %d %s %s %s %s %s %s %s %s %d %d %s %s", $outevents, $jettrigger, $lfn, $bbchash{sprintf("%06d",$segment)}, $calohash{sprintf("%06d",$segment)}, $truthhash{sprintf("%06d",$segment)}, $outdir, $build, $pileup, $runnumber, $segment, $fm, $tstflag);
 	print "cmd: $subcmd\n";
 	system($subcmd);
 	my $exit_value  = $? >> 8;
