@@ -113,7 +113,12 @@ open(F,"outdir.txt");
 while (my $line = <F>)
 {
     chomp $line;
-    $line = sprintf("%s/run%04d/%s",$line,$runnumber,lc $jettrigger);
+    my $outrun = $runnumber;
+    if (defined $outrunnumber)
+    {
+	$outrun = $outrunnumber;
+    }
+    $line = sprintf("%s/run%04d/%s",$line,$outrun,lc $jettrigger);
     if (! -d $line)
     {
 	mkpath($line);
