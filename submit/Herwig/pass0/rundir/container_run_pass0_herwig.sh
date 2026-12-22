@@ -20,15 +20,13 @@ cdbtag=MDC2_$anabuild
 
 # arguments 
 # $1: number of events
-# $2: hepmc input file
+# $2: jet trigger
 # $3: output file
-# $4: no events to skip
-# $5: output dir
-# $6: build
-# $7: jet trigger
-# $8: runnumber
-# $9: sequence
-# $10: mdc2 git commit id
+# $4: output dir
+# $5: build
+# $6: runnumber
+# $7: sequence
+# $8: mdc2 git commit id
 
 echo 'here comes your environment'
 printenv

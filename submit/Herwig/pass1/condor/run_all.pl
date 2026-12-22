@@ -13,19 +13,21 @@ my $memory;
 my $nsegs;
 my $outevents = 0;
 my $overwrite;
+my $priority = 100;
 my $runnumber;
 my $test;
 my $verbosity = 0;
-GetOptions("build:s" => \$build, "increment"=>\$incremental, "memory:s"=>\$memory, "overwrite" => \$overwrite, "run:i" =>\$runnumber, "segments:i" => \$nsegs, "test"=>\$test, "verbosity:i" => \$verbosity);
+GetOptions("build:s" => \$build, "increment"=>\$incremental, "memory:s"=>\$memory, "overwrite" => \$overwrite, "priority:i"=>\$priority, "run:i" =>\$runnumber, "segments:i" => \$nsegs, "test"=>\$test, "verbosity:i" => \$verbosity);
 if ($#ARGV < 1)
 {
-    print "usage: run_all.pl <number of jobs> \"MB\", \"PhotonJet5\", \"PhotonJet5Frag\", \"PhotonJet10\", \"PhotonJet10Frag\", \"PhotonJet20\", \"PhotonJet20Frag\" production>\n";
+    print "usage: run_all.pl <number of jobs> \"MB\", \"Jet5\", \"Jet12\", \"Jet15\", \"Jet20\", \"Jet30\",\"Jet40\",  \"Jet50\", \"Jet60\", \"PhotonJet5\", \"PhotonJet5Frag\", \"PhotonJet10\", \"PhotonJet10Frag\", \"PhotonJet20\", \"PhotonJet20Frag\" production>\n";
     print "parameters:\n";
     print "--build: <ana build>\n";
     print "--increment : submit jobs while processing running\n";
     print "--memory : memory requirement with unit (MB)\n";
     print "--segments: <number of input segments>\n";
     print "--overwrite: overwrite existing job file\n";
+    print "--priority : job priority\n";
     print "--run: <runnumber>\n";
     print "--test : dryrun - create jobfiles\n";
     print "--verbosity : <level>\n";
@@ -71,6 +73,14 @@ if ($isbad > 0)
 my $maxsubmit = $ARGV[0];
 my $jettrigger = $ARGV[1];
 if ($jettrigger  ne "MB" &&
+    $jettrigger  ne "Jet5" &&
+    $jettrigger  ne "Jet12" &&
+    $jettrigger  ne "Jet15" &&
+    $jettrigger  ne "Jet20" &&
+    $jettrigger  ne "Jet30" &&
+    $jettrigger  ne "Jet40" &&
+    $jettrigger  ne "Jet50" &&
+    $jettrigger  ne "Jet60" &&
     $jettrigger  ne "PhotonJet5" &&
     $jettrigger  ne "PhotonJet5Frag" &&
     $jettrigger  ne "PhotonJet10" &&
@@ -78,7 +88,7 @@ if ($jettrigger  ne "MB" &&
     $jettrigger  ne "PhotonJet20" &&
     $jettrigger  ne "PhotonJet20Frag")
 {
-    print "second argument has to be MB, PhotonJet5, PhotonJet5Frag, PhotonJet10, PhotonJet10Frag, PhotonJet20 or PhotonJet20Frag\n";
+    print "second argument has to be MB, Jet5, Jet12, Jet15, Jet20, Jet30, Jet40, Jet50, Jet60, PhotonJet5, PhotonJet5Frag, PhotonJet10, PhotonJet10Frag, PhotonJet20 or PhotonJet20Frag\n";
     exit(1);
 }
 
@@ -177,6 +187,10 @@ for (my $iseg=0; $iseg<=$max_seg; $iseg++)
 		if (defined $memory)
 		{
 		    $tstflag=sprintf("%s --memory %s",$tstflag, $memory);
+		}
+		if (defined $priority)
+		{
+		    $tstflag = sprintf("%s --priority %s",$tstflag, $priority)
 		}
 		my $subcmd = sprintf("perl run_condor.pl %d %s %s %s %s %s %d %d %s", $outevents, $jettrigger, $listfile, $outfilename, $outdir, $build, $runnumber, $g4hit_seg, $tstflag);
 		print "cmd: $subcmd\n";

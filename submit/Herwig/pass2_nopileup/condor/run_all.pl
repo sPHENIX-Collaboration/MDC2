@@ -12,6 +12,7 @@ my $build;
 my $incremental;
 my $outevents = 0;
 my $overwrite;
+my $priority = 100;
 my $runnumber;
 my $disable_calo;
 my $disable_mbd;
@@ -21,10 +22,10 @@ my $enable_mbd = 0;
 my $enable_trk = 0;
 my $shared;
 my $test;
-GetOptions("build:s" => \$build, "disable_calo" => \$disable_calo, "disable_mbd" => \$disable_mbd, "disable_trk" => \$disable_trk, "increment"=>\$incremental, "overwrite" => \$overwrite, "run:i" =>\$runnumber, "shared" => \$shared, "test"=>\$test);
+GetOptions("build:s" => \$build, "disable_calo" => \$disable_calo, "disable_mbd" => \$disable_mbd, "disable_trk" => \$disable_trk, "increment"=>\$incremental, "overwrite" => \$overwrite, "priority:i"=>\$priority, "run:i" =>\$runnumber, "shared" => \$shared, "test"=>\$test);
 if ($#ARGV < 1)
 {
-    print "usage: run_all.pl <number of jobs> \"MB\", \"PhotonJet5\", \"PhotonJet5Frag\", \"PhotonJet10\", \"PhotonJet10Frag\", \"PhotonJet20\", \"PhotonJet20Frag\" production>\n";
+    print "usage: run_all.pl <number of jobs> \"MB\", \"Jet5\", \"Jet12\", \"Jet15\", \"Jet20\", \"Jet30\",\"Jet40\",  \"Jet50\", \"Jet60\", \"PhotonJet5\", \"PhotonJet5Frag\", \"PhotonJet10\", \"PhotonJet10Frag\", \"PhotonJet20\", \"PhotonJet20Frag\" production>\n";
     print "parameters:\n";
     print "--build: <ana build>\n";
     print "--disable_calo: disable cal reconstruction\n";
@@ -32,6 +33,7 @@ if ($#ARGV < 1)
     print "--disable_trk: disable trk reconstruction\n";
     print "--increment : submit jobs while processing running\n";
     print "--overwrite : overwrite existing job files\n";
+    print "--priority : job priority\n";
     print "--run: <runnumber>\n";
     print "--shared : submit jobs to shared pool\n";
     print "--test : dryrun - create jobfiles\n";
@@ -73,6 +75,14 @@ if ($isbad > 0)
 my $maxsubmit = $ARGV[0];
 my $jettrigger = $ARGV[1];
 if ($jettrigger  ne "MB" &&
+    $jettrigger  ne "Jet5" &&
+    $jettrigger  ne "Jet12" &&
+    $jettrigger  ne "Jet15" &&
+    $jettrigger  ne "Jet20" &&
+    $jettrigger  ne "Jet30" &&
+    $jettrigger  ne "Jet40" &&
+    $jettrigger  ne "Jet50" &&
+    $jettrigger  ne "Jet60" &&
     $jettrigger  ne "PhotonJet5" &&
     $jettrigger  ne "PhotonJet5Frag" &&
     $jettrigger  ne "PhotonJet10" &&
@@ -80,7 +90,7 @@ if ($jettrigger  ne "MB" &&
     $jettrigger  ne "PhotonJet20" &&
     $jettrigger  ne "PhotonJet20Frag")
 {
-    print "second argument has to be MB, PhotonJet5, PhotonJet5Frag, PhotonJet10, PhotonJet10Frag, PhotonJet20 or PhotonJet20Frag\n";
+    print "second argument has to be MB, Jet5, Jet12, Jet15, Jet20, Jet30, Jet40, Jet50, Jet60, PhotonJet5, PhotonJet5Frag, PhotonJet10, PhotonJet10Frag, PhotonJet20 or PhotonJet20Frag\n";
     exit(1);
 }
 
@@ -171,6 +181,10 @@ while (my @res = $getfiles->fetchrow_array())
 	{
 	    $tstflag= sprintf("%s --overwrite", $tstflag)
 	}
+        if (defined $priority)
+        {
+            $tstflag = sprintf("%s --priority %s",$tstflag, $priority)
+        }
 
 	my $calooutfilename = sprintf("DST_CALO_CLUSTER_Herwig_%s-%010d-%06d.root",$jettrigger,$runnumber,$segment);
 	my $globaloutfilename = sprintf("DST_MBD_EPD_Herwig_%s-%010d-%06d.root",$jettrigger,$runnumber,$segment);

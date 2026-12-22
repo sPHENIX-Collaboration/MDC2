@@ -6,23 +6,26 @@ use Getopt::Long;
 use File::Path;
 use File::Basename;
 
-my $test;
-my $overwrite;
 my $memory = sprintf("2000MB");
-GetOptions("memory:s"=>\$memory, "overwrite" => \$overwrite, "test"=>\$test);
+my $overwrite;
+my $priority = 160;
+my $test;
+
+GetOptions("memory:s"=>\$memory, "overwrite" => \$overwrite, "priority:i"=>\$priority, "test"=>\$test);
 if ($#ARGV < 13)
 {
     print "usage: run_condor.pl <events> <jettrigger> <infile> <calo outfile>  <calo outdir> <global outfile> <global outdir>  <trk outdir> <build> <runnumber> <sequence> <enable_calo> <enable_mbd> <enable_trk>\n";
     print "options:\n";
     print "--memory: memory requirement\n";
     print "--overwrite: overwrite existing job files\n";
+    print "--priority : job priority\n";
     print "--test: testmode - no condor submission\n";
     exit(-2);
 }
 
 my $localdir=`pwd`;
 chomp $localdir;
-my $baseprio = 52;
+my $baseprio = $priority;
 my $rundir = sprintf("%s/../rundir",$localdir);
 my $executable = sprintf("%s/run_pass2_nopileup_herwig.sh",$rundir);
 my $nevents = $ARGV[0];
@@ -41,7 +44,7 @@ my $enable_mbd = $ARGV[12];
 my $enable_trk = $ARGV[13];
 if ($sequence < 100)
 {
-    $baseprio = 90;
+    $baseprio = $baseprio + 100;
 }
 my $batchname = sprintf("%s %s",basename($executable),$jettrigger);
 my $condorlistfile = sprintf("condor.list");

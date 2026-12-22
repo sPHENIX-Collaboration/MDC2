@@ -6,10 +6,12 @@ use Getopt::Long;
 use File::Path;
 use File::Basename;
 
-my $test;
 my $memory = sprintf("5500MB");
 my $overwrite;
-GetOptions("memory:s" => \$memory, "overwrite"=>\$overwrite, "test"=>\$test);
+my $priority = 160;
+my $test;
+
+GetOptions("memory:s" => \$memory, "overwrite"=>\$overwrite, "priority:i"=>\$priority, "test"=>\$test);
 if ($#ARGV < 7)
 {
     print "number of args: $#ARGV\n";
@@ -17,6 +19,7 @@ if ($#ARGV < 7)
     print "options:\n";
     print "--memory: memory requirement\n";
     print "--overwrite : overwrite existing jobfiles\n";
+    print "--priority : job priority\n";
     print "--test: testmode - no condor submission\n";
     exit(-2);
 }
@@ -26,7 +29,7 @@ else
 }
 my $localdir=`pwd`;
 chomp $localdir;
-my $baseprio = 51;
+my $baseprio = $priority;
 my $rundir = sprintf("%s/../rundir",$localdir);
 my $executable = sprintf("%s/run_pass1_herwig.sh",$rundir);
 my $nevents = $ARGV[0];
@@ -39,7 +42,7 @@ my $runnumber = $ARGV[6];
 my $sequence = $ARGV[7];
 if ($sequence < 100)
 {
-    $baseprio = 90;
+    $baseprio = $baseprio + 100;
 }
 my $batchname = sprintf("%s %s",basename($executable),$jettrigger);
 my $condorlistfile = sprintf("condor.list");
