@@ -26,10 +26,11 @@ R__LOAD_LIBRARY(libfun4all.so)
 
 void Fun4All_G4_Jets(
     const int nEvents = 0,
-    const string &inputFile = "DST_TRUTH_G4HIT_pythia8_Jet30_sHijing_0_20fm_50kHz_bkg_0_20fm-0000000023-000000.root",
-    const string &outputFile = "DST_TRUTH_JETS_pythia8_Jet30_sHijing_0_20fm_50kHz_bkg_0_20fm-0000000023-000000.root",
+    const string &inputFile = "DST_TRUTH_G4HIT_pythia8_Jet10_sHijing_0_20fm_26kHz_bkg_0_20fm-0000000023-000000.root",
+    const string &outputFile = "DST_TRUTH_JETS_pythia8_Jet10_sHijing_0_20fm_26kHz_bkg_0_20fm-0000000023-000000.root",
     const string &outdir = ".",
-    const string &cdbtag = "MDC2")
+    const string &cdbtag = "MDC2",
+    const std::string &gitcommit = "none")
 {
   // this convenience library knows all our i/o objects so you don't
   // have to figure out what is in each dst type
@@ -39,7 +40,14 @@ void Fun4All_G4_Jets(
 
   recoConsts *rc = recoConsts::instance();
 
-  SaveGitTags();
+  if (gitcommit != "none")
+  {
+    SaveGitTags(gitcommit);
+  }
+  else
+  {
+    SaveGitTags();
+  }
 
   //===============
   // conditions DB flags
