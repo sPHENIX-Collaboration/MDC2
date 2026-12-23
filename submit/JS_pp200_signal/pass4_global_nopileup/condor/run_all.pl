@@ -14,8 +14,9 @@ my $memory;
 my $outevents = 0;
 my $overwrite;
 my $runnumber;
+my $priority = 100;
 my $test;
-GetOptions("build:s" => \$build, "increment"=>\$incremental, "memory:s"=>\$memory, "overwrite"=>\$overwrite, "run:i" =>\$runnumber, "test"=>\$test);
+GetOptions("build:s" => \$build, "increment"=>\$incremental, "memory:s"=>\$memory, "overwrite"=>\$overwrite, "run:i" =>\$runnumber, "test"=>\$test, "priority:i"=>\$priority);
 if ($#ARGV < 1)
 {
     print "usage: run_all.pl <number of jobs> <\"Jet8\", \"Jet10\", \"Jet12\", \"Jet15\", \"Jet20\", \"Jet30\", \"Jet40\", \"Jet50\", \"Jet70\", \"PhotonJet\", \"PhotonJet5\", \"PhotonJet10\", \"PhotonJet20\" or \"Detroit\" production>\n";
@@ -25,6 +26,7 @@ if ($#ARGV < 1)
     print "--memory : memory requirement with unit (MB)\n";
     print "--overwrite : overwrite eisting output\n";
     print "--run: <runnumber>\n";
+    print "--priority : job priority\n";
     print "--test : dryrun - create jobfiles\n";
     exit(1);
 }
@@ -155,6 +157,10 @@ foreach my $segment (sort { $a <=> $b } keys %trkhash)
 	if (defined $memory)
 	{
 	    $tstflag = sprintf("%s %s",$tstflag,$memory);
+	}
+	if (defined $priority)
+	{
+	    $tstflag = sprintf("%s --priority %s",$tstflag, $priority);
 	}
 	my $subcmd = sprintf("perl run_condor.pl %d %s %s %s %s %s %s %d %d %s", $outevents, $jettrigger, $lfn, $mbdepdhash{sprintf("%06d",$segment)}, $outfilename, $outdir, $build, $runnumber, $segment, $tstflag);
 	print "cmd: $subcmd\n";
