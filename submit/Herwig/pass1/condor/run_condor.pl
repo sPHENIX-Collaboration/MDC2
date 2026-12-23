@@ -8,7 +8,7 @@ use File::Basename;
 
 my $memory = sprintf("5500MB");
 my $overwrite;
-my $priority = 160;
+my $priority = 100;
 my $test;
 
 GetOptions("memory:s" => \$memory, "overwrite"=>\$overwrite, "priority:i"=>\$priority, "test"=>\$test);

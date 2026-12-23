@@ -14,9 +14,10 @@ my $memory;
 my $outevents = 0;
 my $runnumber;
 my $shared;
+my $priority = 100;
 my $test;
 my $verbosity = 0;
-GetOptions("build:s" => \$build, "increment"=>\$incremental, "memory:s"=>\$memory, "run:i" =>\$runnumber, "shared" => \$shared, "test"=>\$test, "verbosity:i" => \$verbosity);
+GetOptions("build:s" => \$build, "increment"=>\$incremental, "memory:s"=>\$memory, "run:i" =>\$runnumber, "shared" => \$shared, "test"=>\$test, "verbosity:i" => \$verbosity, "priority:i"=>\$priority);
 if ($#ARGV < 1)
 {
     print "usage: run_all.pl <number of jobs> \"MB\", \"Jet5\", \"Jet12\", \"Jet15\", \"Jet20\", \"Jet30\",\"Jet40\",  \"Jet50\", \"Jet60\", \"PhotonJet5\", \"PhotonJet5Frag\", \"PhotonJet10\", \"PhotonJet10Frag\", \"PhotonJet20\", \"PhotonJet20Frag\" production>\n";
@@ -26,6 +27,7 @@ if ($#ARGV < 1)
     print "--memory : memory requirement with unit (MB)\n";
     print "--run: <runnumber>\n";
     print "--shared : submit jobs to shared pool\n";
+    print "--priority : job priority\n";
     print "--test : dryrun - create jobfiles\n";
     print "--verbosity : <level>\n";
     exit(1);
@@ -131,6 +133,10 @@ while (my @res = $getfiles->fetchrow_array())
 	if (defined $memory)
 	{
 	    $tstflag=sprintf("%s --memory %s",$memory);
+	}
+	if (defined $priority)
+	{
+	    $tstflag = sprintf("%s --priority %s",$tstflag, $priority);
 	}
 	my $subcmd = sprintf("perl run_condor.pl %d %s %s %s %s %s %d %d %s", $outevents, $jettrigger, $lfn, $outfilename, $outdir, $build, $runnumber, $segment, $tstflag);
 	print "cmd: $subcmd\n";
