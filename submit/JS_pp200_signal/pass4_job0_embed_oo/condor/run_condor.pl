@@ -6,22 +6,24 @@ use Getopt::Long;
 use File::Path;
 use File::Basename;
 
+my $priority = 100;
 my $test;
 my $overwrite;
 my $memory = sprintf("3000MB");
-GetOptions("overwrite"=> \$overwrite, "test"=>\$test);
+GetOptions("overwrite"=> \$overwrite, "test"=>\$test, "priority:i"=>\$priority);
 if ($#ARGV < 9)
 {
     print "usage: run_condor.pl <events> <jettrigger> <infile> <outfile> <outdir> <build> <runnumber> <sequence> <fm range> <pileup>\n";
     print "options:\n";
     print "--overwrite : overwrite exiting jobfiles\n";
+    print "--priority : job priority\n";
     print "-test: testmode - no condor submission\n";
     exit(-2);
 }
 
 my $localdir=`pwd`;
 chomp $localdir;
-my $baseprio = 53;
+my $baseprio = $priority;
 my $rundir = sprintf("%s/../rundir",$localdir);
 my $executable = sprintf("%s/run_pass4_job0_embed_oo_js.sh",$rundir);
 my $nevents = $ARGV[0];
@@ -36,7 +38,7 @@ my $fm = $ARGV[8];
 my $pileup = $ARGV[9];
 if ($sequence < 100)
 {
-    $baseprio = 90;
+    $baseprio = $baseprio + 100;
 }
 my $batchname = sprintf("%s %s",basename($executable),$jettrigger);
 my $condorlistfile = sprintf("condor.list");
