@@ -91,7 +91,7 @@ if (-f $condorlistfile)
 my $outdir = `cat outdir.txt`;
 chomp $outdir;
 
-$outdir = sprintf("%s/run%04d/%s",$outdir,$runnumber,lc $jettrigger);
+$outdir = sprintf("%s/run%04d/%s/%s/%s",$outdir,$runnumber,lc $fm,"50khz",lc $jettrigger);
 if (! -d $outdir)
 {
   mkpath($outdir);
@@ -130,7 +130,7 @@ while (my @res = $getfiles->fetchrow_array())
 	{
 	    $tstflag = sprintf("%s --priority %s",$tstflag, $priority);
 	}
-	my $subcmd = sprintf("perl run_condor.pl %d %s %s %s %s %s %s %d %d %s", $outevents, $jettrigger, $lfn, $pedestalfile, $outfilename, $outdir, $build, $runnumber, $segment, $tstflag);
+	my $subcmd = sprintf("perl run_condor.pl %d %s %s %s %s %s %s %d %d %s %s", $outevents, $jettrigger, $lfn, $pedestalfile, $outfilename, $outdir, $build, $runnumber, $segment, $fm, $tstflag);
 	print "cmd: $subcmd\n";
 	system($subcmd);
 	my $exit_value  = $? >> 8;

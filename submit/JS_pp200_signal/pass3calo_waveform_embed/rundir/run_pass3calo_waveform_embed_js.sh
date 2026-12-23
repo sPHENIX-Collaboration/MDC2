@@ -41,6 +41,7 @@ fi
 # $7: build
 # $8: run number
 # $9: sequence
+# $10: fm range
 
 echo 'here comes your environment'
 printenv
@@ -53,6 +54,7 @@ echo arg6 \(jettrigger\): $6
 echo arg7 \(build\): $7
 echo arg8 \(runnumber\): $8
 echo arg9 \(sequence\): $9
+echo arg10 \(fm range\): ${10}
 echo cdbtag: $cdbtag
 
 runnumber=$(printf "%010d" $8)
@@ -65,7 +67,7 @@ root.exe -q -b  Fun4All_G4_Waveform.C\($1,\"$2\",\"$3\",\"$4\",\"$5\",\"$cdbtag\
 
 [[ -f copyscript.sh ]] && sh copyscript.sh
 
-timedirname=/sphenix/sim/sim01/sphnxpro/mdc2/logs/js_pp200_signal/pass3calo_waveform_embed/timing.run${8}
+timedirname=/sphenix/sim/sim01/sphnxpro/mdc2/logs/js_pp200_signal/pass3calo_waveform_embed/run${8}/${10}/50kHz/${6}
 
 [ ! -d $timedirname ] &&  mkdir -p $timedirname
 

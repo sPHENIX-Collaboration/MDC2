@@ -69,7 +69,7 @@ root.exe -q -b  Fun4All_G4_Pass3Trk.C\($1,\"$2\",\"$3\",\"$4\",\"$5\",\"$9\",\"$
 
 filename=timing
 
-timedirname=/sphenix/sim/sim01/sphnxpro/mdc2/logs/js_pp200_signal/pass3trk_embed/timing/$9/run${7}/${6}
+timedirname=/sphenix/sim/sim01/sphnxpro/mdc2/logs/js_pp200_signal/pass3trk_embed/run${7}/${9}/50kHz/${5}
 
 [ ! -d $timedirname ] && mkdir -p $timedirname
 

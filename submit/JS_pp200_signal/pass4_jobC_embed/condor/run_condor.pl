@@ -43,12 +43,12 @@ if ($sequence < 100)
 my $batchname = sprintf("%s %s",basename($executable),$jettrigger);
 my $condorlistfile = sprintf("condor.list");
 my $suffix = sprintf("%s-%010d-%06d",$jettrigger,$runnumber,$sequence);
-my $logdir = sprintf("%s/log/%s/run%d/%s",$localdir,$fm,$runnumber,$jettrigger);
+my $logdir = sprintf("%s/log/run%d/%s/%s/%s",$localdir,$runnumber,$fm,"50kHz",$jettrigger);
 if (! -d $logdir)
 {
   mkpath($logdir);
 }
-my $condorlogdir = sprintf("/tmp/JS_pp200_signal/pass4_jobC_embed/%s/run%d/%s",$fm,$runnumber,$jettrigger);
+my $condorlogdir = sprintf("/tmp/JS_pp200_signal/pass4_jobC_embed/run%d/%s/%s/%s",$runnumber,$fm,"50kHz",$jettrigger);
 if (! -d $condorlogdir)
 {
   mkpath($condorlogdir);
