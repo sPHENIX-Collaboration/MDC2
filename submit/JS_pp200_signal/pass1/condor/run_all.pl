@@ -11,8 +11,9 @@ my $killexist;
 my $runnumber;
 my $events = 1000;
 my $startsegment = -1;
+my $priority = 100;
 my $test;
-GetOptions("build:s" => \$build, "events:i"=> \$events, "increment"=>\$incremental, "killexist" => \$killexist, "run:i" =>\$runnumber, "startsegment:i" => \$startsegment, "test"=>\$test);
+GetOptions("build:s" => \$build, "events:i"=> \$events, "increment"=>\$incremental, "killexist" => \$killexist, "run:i" =>\$runnumber, "startsegment:i" => \$startsegment, "test"=>\$test, "priority:i"=>\$priority);
 if ($#ARGV < 1)
 {
     print "usage: run_all.pl <number of jobs> <\"Eta3\", \"Eta8\", \"Jet3\", \"Jet5\", \"Jet8\", \"Jet10\", \"Jet12\", \"Jet15\", \"Jet20\", \"Jet30\", \"Jet40\", \"Jet50\", \"Jet60\", \"Jet70\", \"Jet80\", \"PhotonJet\", \"PhotonJet3\", \"PhotonJet5\", \"PhotonJet10\", \"PhotonJet20\", \"Detroit\" production>\n";
@@ -22,6 +23,7 @@ if ($#ARGV < 1)
     print "--killexist : delete output file if it already exists (but no jobfile)\n";
     print "--run: <runnumber>\n";
     print "--startsegment: starting segment\n";
+    print "--priority : job priority\n";
     print "--test : dryrun - create jobfiles\n";
     exit(1);
 }
@@ -133,6 +135,10 @@ OUTER: for (my $isub = 0; $isub < $maxsubmit; $isub++)
 	if (defined $test)
 	{
 	    $tstflag="--test";
+	}
+	if (defined $priority)
+	{
+	    $tstflag = sprintf("%s --priority %s",$tstflag, $priority);
 	}
 	my $subcmd = sprintf("perl run_condor.pl %d %s %s %s %s %d %d %s",$events, $jettrigger, $outdir, $outfile, $build, $runnumber, $njob, $tstflag);
 	print "cmd: $subcmd\n";
