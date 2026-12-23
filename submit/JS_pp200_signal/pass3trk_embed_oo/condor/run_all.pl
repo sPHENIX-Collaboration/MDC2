@@ -15,8 +15,9 @@ my $outevents = 0;
 my $overwrite;
 my $pileup;
 my $runnumber;
+my $priority = 100;
 my $test;
-GetOptions("build:s" => \$build, "fm:s" =>\$fm, "increment"=>\$incremental, "overwrite"=> \$overwrite, "pileup:s" => \$pileup, "run:i" =>\$runnumber, "test"=>\$test);
+GetOptions("build:s" => \$build, "fm:s" =>\$fm, "increment"=>\$incremental, "overwrite"=> \$overwrite, "pileup:s" => \$pileup, "run:i" =>\$runnumber, "test"=>\$test, "priority:i"=>\$priority);
 if ($#ARGV < 1)
 {
     print "usage: run_all.pl <number of jobs> <\"Jet5\">, <\"Jet10\">, <\"Jet12\">, <\"Jet10\">, <\"Jet15\">, <\"Jet20\">, <\"Jet30\">, <\"Jet40\">, <\"Jet50\">, <\"PhotonJet\">, <\"PhotonJet5\">, <\"PhotonJet10\">, <\"PhotonJet20\">, <\"Detroit\"> production>\n";
@@ -27,6 +28,7 @@ if ($#ARGV < 1)
     print "--overwrite : overwrite exiting jobfiles\n";
     print "--pileup : collision rate (with unit: kHz)\n";
     print "--run: <runnumber>\n";
+    print "--priority : job priority\n";
     print "--test : dryrun - create jobfiles\n";
     exit(1);
 }
@@ -173,6 +175,10 @@ foreach my $segment (sort { $a <=> $b } keys %trkhash)
 	if (defined $overwrite)
 	{
 	    $tstflag=sprintf("%s --overwrite",$tstflag);
+	}
+	if (defined $priority)
+	{
+	    $tstflag = sprintf("%s --priority %s",$tstflag, $priority);
 	}
 	my $subcmd = sprintf("perl run_condor.pl %d %s %s %s %s %s %d %d %s %s %s", $outevents, $jettrigger, $lfn, $truthhash{sprintf("%06d",$segment)}, $outdir, $build, $runnumber, $segment, $fm, $pileup, $tstflag);
 	print "cmd: $subcmd\n";
