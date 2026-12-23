@@ -14,10 +14,9 @@ my $incremental;
 my $outevents = 0;
 my $overwrite;
 my $runnumber;
-my $shared;
 my $priority = 100;
 my $test;
-GetOptions("build:s" => \$build, "fm:s" =>\$fm, "increment"=>\$incremental, "overwrite"=>\$overwrite, "run:i" =>\$runnumber, "shared" => \$shared, "test"=>\$test, "priority:i"=>\$priority);
+GetOptions("build:s" => \$build, "fm:s" =>\$fm, "increment"=>\$incremental, "overwrite"=>\$overwrite, "run:i" =>\$runnumber, "test"=>\$test, "priority:i"=>\$priority);
 if ($#ARGV < 1)
 {
     print "usage: run_all.pl <number of jobs> <\"Jet10\", \"Jet15\", \"Jet20\", \"Jet30\", \"Jet40\", \"Jet50\", \"PhotonJet\", \"PhotonJet5\", \"PhotonJet10\", \"PhotonJet20\" or \"Detroit\" production>\n";
@@ -92,7 +91,7 @@ if (-f $condorlistfile)
 
 my $outdir = `cat outdir.txt`;
 chomp $outdir;
-$outdir = sprintf("%s/%s/run%04d/%s",$outdir,$fm,$runnumber,lc $jettrigger);
+$outdir = sprintf("%s/run%04d/%s/%s",$outdir,$runnumber,$fm,lc $jettrigger);
 if (! -d $outdir)
 {
   mkpath($outdir);
@@ -163,10 +162,6 @@ $chkfile->finish();
 $dbh->disconnect;
 
 my $jobfile = sprintf("condor.job");
-if (defined $shared)
-{
- $jobfile = sprintf("condor.job.shared");
-}
 if (! -f $jobfile)
 {
     print "could not find $jobfile\n";
