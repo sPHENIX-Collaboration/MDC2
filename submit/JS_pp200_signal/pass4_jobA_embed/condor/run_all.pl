@@ -13,11 +13,12 @@ my $fm = "0_20fm";
 my $incremental;
 my $outevents = 0;
 my $overwrite;
+my $pileup;
 my $runnumber;
 my $shared;
 my $priority = 100;
 my $test;
-GetOptions("build:s" => \$build, "fm:s" =>\$fm, "increment"=>\$incremental, "overwrite"=> \$overwrite, "run:i" =>\$runnumber, "shared" => \$shared, "test"=>\$test, "priority:i"=>\$priority);
+GetOptions("build:s" => \$build, "fm:s" =>\$fm, "increment"=>\$incremental, "overwrite"=> \$overwrite, "pileup:s" => \$pileup, "run:i" =>\$runnumber, "shared" => \$shared, "test"=>\$test, "priority:i"=>\$priority);
 if ($#ARGV < 1)
 {
     print "usage: run_all.pl <number of jobs> <\"Jet10\", \"Jet30\", \"Jet40\", \"PhotonJet\" production>\n";
@@ -26,6 +27,7 @@ if ($#ARGV < 1)
     print "--fm : fermi range for embedding\n";
     print "--increment : submit jobs while processing running\n";
     print "--overwrite : overwrite exiting jobfiles\n";
+    print "--pileup : collision rate (with unit kHz)\n";
     print "--run: <runnumber>\n";
     print "--priority : job priority\n";
     print "--test : dryrun - create jobfiles\n";
@@ -39,6 +41,11 @@ chomp $hostname;
 if ($hostname !~ /sphnxprod/)
 {
     print "submit only from sphnxprodhosts\n";
+    $isbad = 1;
+}
+if (! defined $pileup)
+{
+    print "need pileup (with unit kHz)\n";
     $isbad = 1;
 }
 if (! defined $runnumber)
@@ -74,7 +81,7 @@ if ($jettrigger  ne "Jet10" &&
     exit(1);
 }
 
-my $outfilelike = sprintf("pythia8_%s_sHijing_%s_50kHz_bkg_0_20fm",$jettrigger,$fm);
+my $outfilelike = sprintf("pythia8_%s_sHijing_%s_%s_bkg_0_20fm",$jettrigger,$fm,$pileup);
 
 my $condorlistfile =  sprintf("condor.list");
 if (-f $condorlistfile)
@@ -84,7 +91,7 @@ if (-f $condorlistfile)
 
 my $outdir = `cat outdir.txt`;
 chomp $outdir;
-$outdir = sprintf("%s/run%04d/%s/%s/%s",$outdir,$runnumber,lc $fm,"50khz",lc $jettrigger);
+$outdir = sprintf("%s/run%04d/%s/%s/%s",$outdir,$runnumber,lc $fm,lc $pileup,lc $jettrigger);
 if (! -d $outdir)
 {
   mkpath($outdir);
@@ -124,7 +131,7 @@ while (my @res = $getfiles->fetchrow_array())
 	{
 	    $tstflag = sprintf("%s --priority %s",$tstflag, $priority);
 	}
-	my $subcmd = sprintf("perl run_condor.pl %d %s %s %s %s %s %d %d %s %s", $outevents, $jettrigger, $lfn, $outfilename, $outdir, $build, $runnumber, $segment, $fm, $tstflag);
+	my $subcmd = sprintf("perl run_condor.pl %d %s %s %s %s %s %d %d %s %s %s", $outevents, $jettrigger, $lfn, $outfilename, $outdir, $build, $runnumber, $segment, $fm, $pileup, $tstflag);
 	print "cmd: $subcmd\n";
 	system($subcmd);
 	my $exit_value  = $? >> 8;

@@ -11,10 +11,9 @@ my $test;
 my $overwrite;
 my $memory = sprintf("2000MB");
 GetOptions("test"=>\$test, "overwrite"=>\$overwrite, "priority:i"=>\$priority);
-if ($#ARGV < 7)
+if ($#ARGV < 9)
 {
-    print "# of args to low, saw $#ARGV, need 7\n";
-    print "usage: run_condor.pl <events> <mbd infile> <jettrigger> <outfile> <outdir> <build> <runnumber> <sequence> <fm range>\n";
+    print "usage: run_condor.pl <events> <mbd infile> <jettrigger> <outfile> <outdir> <build> <runnumber> <sequence> <fm range> <pileup>\n";
     print "options:\n";
     print "--overwrite : overwrite existing jobfiles\n";
     print "--priority : job priority\n";
@@ -36,19 +35,20 @@ my $build = $ARGV[5];
 my $runnumber = $ARGV[6];
 my $sequence = $ARGV[7];
 my $fm = $ARGV[8];
+my $pileup = $ARGV[9];
 if ($sequence < 100)
 {
     $baseprio = $baseprio + 100;
 }
 my $condorlistfile = sprintf("condor.list");
 my $suffix = sprintf("%s-%010d-%06d",$jettrigger,$runnumber,$sequence);
-my $logdir = sprintf("%s/log/run%d/%s/%s/%s",$localdir,$runnumber,$fm,"50kHz",$jettrigger);
+my $logdir = sprintf("%s/log/run%d/%s/%s/%s",$localdir,$runnumber,$fm,$pileup,$jettrigger);
 if (! -d $logdir)
 {
   mkpath($logdir);
 }
-my $batchname = sprintf("%s %s",basename($executable),$jettrigger);
-my $condorlogdir = sprintf("/tmp/JS_pp200_signal/pass4_global_embed/run%d/%s/%s/%s",$runnumber,$fm,"50kHz",$jettrigger);
+my $batchname = sprintf("%s %s %s",basename($executable),$jettrigger,$pileup);
+my $condorlogdir = sprintf("/tmp/JS_pp200_signal/pass4_global_embed/run%d/%s/%s/%s",$runnumber,$fm,$pileup,$jettrigger);
 if (! -d $condorlogdir)
 {
   mkpath($condorlogdir);
@@ -70,7 +70,7 @@ print "job: $jobfile\n";
 open(F,">$jobfile");
 print F "Universe 	= vanilla\n";
 print F "Executable 	= $executable\n";
-print F "Arguments       = \"$nevents $infile $dstoutfile $dstoutdir $build $runnumber $sequence\"\n";
+print F "Arguments       = \"$nevents $infile $dstoutfile $dstoutdir $build $runnumber $sequence $fm $pileup\"\n";
 print F "Output  	= $outfile\n";
 print F "Error 		= $errfile\n";
 print F "Log  		= $condorlogfile\n";
@@ -94,5 +94,5 @@ close(F);
 #}
 
 open(F,">>$condorlistfile");
-print F "$executable, $nevents, $infile, $dstoutfile, $dstoutdir, $build, $runnumber, $sequence, $outfile, $errfile, $condorlogfile, $rundir, $baseprio, $memory, $batchname\n";
+print F "$executable, $nevents, $infile, $dstoutfile, $dstoutdir, $build, $runnumber, $sequence, $fm, $pileup, $outfile, $errfile, $condorlogfile, $rundir, $baseprio, $memory, $batchname\n";
 close(F);

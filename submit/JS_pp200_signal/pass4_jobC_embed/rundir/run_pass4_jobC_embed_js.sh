@@ -11,6 +11,11 @@ this_dir=`dirname $this_script`
 echo rsyncing from $this_dir
 echo running: $this_script $*
 
+# $10: fm range
+# $11: pileup
+echo arg10 \(fm range\): ${10}
+echo arg11 \(pileup\): ${11}
+
 this_gitcommitid=`git show HEAD | sed -n 1p | cut -d " " -f 2`
 
 anabuild=${7}

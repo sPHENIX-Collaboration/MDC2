@@ -11,6 +11,11 @@ this_dir=`dirname $this_script`
 echo rsyncing from $this_dir
 echo running: $this_script $*
 
+# $9: fm range
+# $10: pileup
+echo arg9 \(fm range\): ${9}
+echo arg10 \(pileup\): ${10}
+
 anabuild=${6}
 
 source /opt/sphenix/core/bin/sphenix_setup.sh -n $anabuild
@@ -62,14 +67,14 @@ echo cdbtag: $cdbtag
 runnumber=$(printf "%010d" $7)
 sequence=$(printf "%06d" $8)
 
-echo running root.exe -q -b Fun4All_G4_Pass3Trk.C\($1,\"$2\",\"$3\",\"$4\",\"$5\",\"$9\",\"$cdbtag\"\)
-root.exe -q -b  Fun4All_G4_Pass3Trk.C\($1,\"$2\",\"$3\",\"$4\",\"$5\",\"$9\",\"$cdbtag\"\)
+echo running root.exe -q -b Fun4All_G4_Pass3Trk.C\($1,\"$2\",\"$3\",\"$4\",\"$5\",\"$9\",\"$cdbtag\",\"${10}\"\)
+root.exe -q -b  Fun4All_G4_Pass3Trk.C\($1,\"$2\",\"$3\",\"$4\",\"$5\",\"$9\",\"$cdbtag\",\"${10}\"\)
 
 [[ -f copyscript.sh ]] && sh copyscript.sh
 
 filename=timing
 
-timedirname=/sphenix/sim/sim01/sphnxpro/mdc2/logs/js_pp200_signal/pass3trk_embed/run${7}/${9}/50kHz/${5}
+timedirname=/sphenix/sim/sim01/sphnxpro/mdc2/logs/js_pp200_signal/pass3trk_embed/run${7}/${9}/${10}/${5}
 
 [ ! -d $timedirname ] && mkdir -p $timedirname
 

@@ -17,11 +17,11 @@ namespace OUTPUTMANAGER
 void AddCommonNodes(Fun4AllOutputManager *out);
 
 void CreateDstOutput(int runnumber, int segment, const string &jettrigger,
-                     const string &fmrange)
+                     const string &fmrange, const string &pileup = "50kHz")
 {
   auto se = Fun4AllServer::instance();
 
-  string embedinto = "_sHijing_" + fmrange + "_50kHz_bkg_0_20fm";
+  string embedinto = "_sHijing_" + fmrange + "_" + pileup + "_bkg_0_20fm";
   char segrun[100];
   snprintf(segrun, 100, "%s-%010d-%06d", embedinto.c_str(), runnumber, segment);
   string FullOutFile =

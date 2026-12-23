@@ -11,6 +11,11 @@ this_dir=`dirname $this_script`
 echo rsyncing from $this_dir
 echo running: $this_script $*
 
+# $10: fm range
+# $11: pileup
+echo arg10 \(fm range\): ${10}
+echo arg11 \(pileup\): ${11}
+
 anabuild=${7}
 
 source /opt/sphenix/core/bin/sphenix_setup.sh -n $anabuild
@@ -67,7 +72,7 @@ root.exe -q -b  Fun4All_G4_Waveform.C\($1,\"$2\",\"$3\",\"$4\",\"$5\",\"$cdbtag\
 
 [[ -f copyscript.sh ]] && sh copyscript.sh
 
-timedirname=/sphenix/sim/sim01/sphnxpro/mdc2/logs/js_pp200_signal/pass3calo_waveform_embed/run${8}/${10}/50kHz/${6}
+timedirname=/sphenix/sim/sim01/sphnxpro/mdc2/logs/js_pp200_signal/pass3calo_waveform_embed/run${8}/${10}/${11}/${6}
 
 [ ! -d $timedirname ] &&  mkdir -p $timedirname
 

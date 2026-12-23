@@ -11,6 +11,11 @@ this_dir=`dirname $this_script`
 echo rsyncing from $this_dir
 echo running: $this_script $*
 
+# $8: fm range
+# $9: pileup
+echo arg8 \(fm range\): ${8}
+echo arg9 \(pileup\): ${9}
+
 anabuild=${6}
 
 source /opt/sphenix/core/bin/sphenix_setup.sh -n $anabuild

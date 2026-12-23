@@ -12,17 +12,19 @@ my $build;
 my $incremental;
 my $fm = "0_20fm";
 my $outevents = 0;
+my $pileup;
 my $runnumber;
 my $shared;
 my $priority = 100;
 my $test;
-GetOptions("build:s" => \$build, "increment"=>\$incremental, "fm:s" =>\$fm, "run:i" =>\$runnumber, "shared" => \$shared, "test"=>\$test, "priority:i"=>\$priority);
+GetOptions("build:s" => \$build, "increment"=>\$incremental, "fm:s" =>\$fm, "pileup:s" => \$pileup, "run:i" =>\$runnumber, "shared" => \$shared, "test"=>\$test, "priority:i"=>\$priority);
 if ($#ARGV < 1)
 {
     print "usage: run_all.pl <number of jobs> <\"Jet10\", \"Jet15\", \"Jet20\", \"Jet30\", \"Jet40\", \"Jet50\", \"PhotonJet\", \"PhotonJet5\", \"PhotonJet10\", \"PhotonJet20\" or \"Detroit\" production>\n";
     print "parameters:\n";
     print "--build: <ana build>\n";
     print "--fm : fermi range for embedding\n";
+    print "--pileup : collision rate (with unit kHz)\n";
     print "--run: <runnumber>\n";
     print "--increment : submit jobs while processing running\n";
     print "--priority : job priority\n";
@@ -36,6 +38,11 @@ chomp $hostname;
 if ($hostname !~ /sphnxprod/)
 {
     print "submit only from sphnxprod hosts\n";
+    $isbad = 1;
+}
+if (! defined $pileup)
+{
+    print "need pileup (with unit kHz)\n";
     $isbad = 1;
 }
 if (! defined $runnumber)
@@ -84,11 +91,11 @@ if (-f $condorlistfile)
     unlink $condorlistfile;
 }
 
-my $outfilelike = sprintf("pythia8_%s_sHijing_%s_50kHz_bkg_0_20fm",$jettrigger,$fm);
+my $outfilelike = sprintf("pythia8_%s_sHijing_%s_%s_bkg_0_20fm",$jettrigger,$fm,$pileup);
 
 my $outdir = `cat outdir.txt`;
 chomp $outdir;
-$outdir = sprintf("%s/run%04d/%s/%s/%s",$outdir,$runnumber,lc $fm,"50khz",lc $jettrigger);
+$outdir = sprintf("%s/run%04d/%s/%s/%s",$outdir,$runnumber,lc $fm,lc $pileup,lc $jettrigger);
 if (! -d $outdir)
 {
   mkpath($outdir);
@@ -146,7 +153,7 @@ foreach my $segment (sort { $a <=> $b } keys %mbdhash)
 	{
 	    $tstflag = sprintf("%s --priority %s",$tstflag, $priority);
 	}
-	my $subcmd = sprintf("perl run_condor.pl %d %s %s %s %s %s %s %d %d %s %s", $outevents, $jettrigger, $lfn, $truthhash{sprintf("%06d",$segment)}, $outfilename, $outdir, $build, $runnumber, $segment,  $fm, $tstflag);
+	my $subcmd = sprintf("perl run_condor.pl %d %s %s %s %s %s %s %d %d %s %s %s", $outevents, $jettrigger, $lfn, $truthhash{sprintf("%06d",$segment)}, $outfilename, $outdir, $build, $runnumber, $segment,  $fm, $pileup, $tstflag);
 	print "cmd: $subcmd\n";
 	system($subcmd);
 	my $exit_value  = $? >> 8;

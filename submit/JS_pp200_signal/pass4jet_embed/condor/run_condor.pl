@@ -8,9 +8,9 @@ use File::Path;
 my $priority = 100;
 my $test;
 GetOptions("test"=>\$test, "priority:i"=>\$priority);
-if ($#ARGV < 8)
+if ($#ARGV < 9)
 {
-    print "usage: run_condor.pl <events> <jettrigger> <truth infile> <outfile> <outdir> <build> <runnumber> <sequence> <fm range>\n";
+    print "usage: run_condor.pl <events> <jettrigger> <truth infile> <outfile> <outdir> <build> <runnumber> <sequence> <fm range> <pileup>\n";
     print "options:\n";
     print "--priority : job priority\n";
     print "-test: testmode - no condor submission\n";
@@ -31,18 +31,19 @@ my $build = $ARGV[5];
 my $runnumber = $ARGV[6];
 my $sequence = $ARGV[7];
 my $fm = $ARGV[8];
+my $pileup = $ARGV[9];
 if ($sequence < 100)
 {
     $baseprio = $baseprio + 100;
 }
 my $condorlistfile = sprintf("condor.list");
 my $suffix = sprintf("_%s-%010d-%06d",$jettrigger,$runnumber,$sequence);
-my $logdir = sprintf("%s/log/run%d/%s/%s/%s",$localdir,$runnumber,$fm,"50kHz",$jettrigger);
+my $logdir = sprintf("%s/log/run%d/%s/%s/%s",$localdir,$runnumber,$fm,$pileup,$jettrigger);
 if (! -d $logdir)
 {
   mkpath($logdir);
 }
-my $condorlogdir = sprintf("/tmp/JS_pp200_signal/pass4jet_embed/run%d/%s/%s/%s",$runnumber,$fm,"50kHz",$jettrigger);
+my $condorlogdir = sprintf("/tmp/JS_pp200_signal/pass4jet_embed/run%d/%s/%s/%s",$runnumber,$fm,$pileup,$jettrigger);
 if (! -d $condorlogdir)
 {
   mkpath($condorlogdir);
@@ -64,7 +65,7 @@ print "job: $jobfile\n";
 open(F,">$jobfile");
 print F "Universe 	= vanilla\n";
 print F "Executable 	= $executable\n";
-print F "Arguments       = \"$nevents $infile $dstoutfile $dstoutdir $jettrigger $build $runnumber $sequence\"\n";
+print F "Arguments       = \"$nevents $infile $dstoutfile $dstoutdir $jettrigger $build $runnumber $sequence $fm $pileup\"\n";
 print F "Output  	= $outfile\n";
 print F "Error 		= $errfile\n";
 print F "Log  		= $condorlogfile\n";
@@ -88,5 +89,5 @@ close(F);
 #}
 
 open(F,">>$condorlistfile");
-print F "$executable, $nevents, $infile, $dstoutfile, $dstoutdir, $jettrigger, $build, $runnumber, $sequence, $outfile, $errfile, $condorlogfile, $rundir, $baseprio\n";
+print F "$executable, $nevents, $infile, $dstoutfile, $dstoutdir, $jettrigger, $build, $runnumber, $sequence, $fm, $pileup, $outfile, $errfile, $condorlogfile, $rundir, $baseprio\n";
 close(F);

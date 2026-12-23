@@ -32,7 +32,8 @@ int Fun4All_G4_Pass3Trk(
     const string &outdir = ".",
     const string &jettrigger = "Jet30",
     const string &fmrange = "0_20fm",
-    const string &cdbtag = "MDC2_ana.398")
+    const string &cdbtag = "MDC2_ana.398",
+    const string &pileup = "50kHz")
 {
   Fun4AllServer *se = Fun4AllServer::instance();
   se->Verbosity(1);
@@ -151,7 +152,7 @@ int Fun4All_G4_Pass3Trk(
 
   if (Enable::PRODUCTION)
   {
-    CreateDstOutput(runnumber, segment, jettrigger, fmrange);
+    CreateDstOutput(runnumber, segment, jettrigger, fmrange, pileup);
     //    Production_CreateOutputDir();
   }
 
