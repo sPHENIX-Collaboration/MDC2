@@ -179,6 +179,7 @@ my %submitdir = (
 
 # JS embed in auau
 #    "JS_pp200_signal/pass2_embed/condor" => (""),
+    "JS_pp200_signal/pass3jet_embed/condor" => ("--build ana.593 --fm 0_20fm --pileup 26kHz --priority 200000 --run 30"),
 #    "JS_pp200_signal/pass3calo_embed/condor" => (""),
 #    "JS_pp200_signal/pass3calo_nozero_embed/condor" => ("--fm 0_488fm"),
 #    "JS_pp200_signal/pass3_bbcepd_embed/condor" => (""),
@@ -250,7 +251,7 @@ my @herwigtriggers = ("Jet5", "Jet12", "Jet15", "Jet20", "Jet30", "Jet40", "Jet5
 #my @herwigtriggers = ("MB", "Jet5", "Jet12", "Jet20", "Jet30",  "Jet40", "Jet50");
 #my @jettriggers2 = ("Jet10", "Jet30", "Jet40", "PhotonJet");
 #my @jettriggers2 = ("Jet10", "Jet30", "PhotonJet");
-my @jettriggers = ("Jet5", "Jet12", "Jet20", "Jet30");
+my @jettriggers = ("Jet10", "Jet20", "Jet30");
 #my @jettriggers = ("Jet5", "Jet10", "Jet12", "Jet15", "Jet20", "Jet30", "Jet40", "Jet50", "Jet60", "Jet70", "Jet80", "Detroit", "PhotonJet5", "PhotonJet10", "PhotonJet20");
 #my @singleparticles = {"gamma 10000 10000"};
 my @pileups = ("220kHz");
