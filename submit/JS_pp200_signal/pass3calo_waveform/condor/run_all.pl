@@ -12,12 +12,13 @@ my $outevents = 0;
 my $inrunnumber=15;
 #my $outrunnumber=40;
 my $outrunnumber=$inrunnumber;
+my $priority = 100;
 my $test;
 my $incremental;
 my $shared;
 my $MHz = 3;
 my $pedestalfile = sprintf("pedestal-00046796.root");
-GetOptions("test"=>\$test, "increment"=>\$incremental, "MHz:i" => \$MHz, "shared" => \$shared);
+GetOptions("test"=>\$test, "increment"=>\$incremental, "MHz:i" => \$MHz, "shared" => \$shared, "priority:i"=>\$priority);
 if ($#ARGV < 1)
 {
     print "usage: run_all.pl <number of jobs> <\"Jet10\", \"Jet30\", \"Jet40\", \"PhotonJet\", \"PhotonJet5\", \"PhotonJet10\", \"PhotonJet20\", \"Detroit\" production>\n";
@@ -25,6 +26,7 @@ if ($#ARGV < 1)
     print "--increment : submit jobs while processing running\n";
     print "--MHz : MHz collision rate\n";
     print "--shared : submit jobs to shared pool\n";
+    print "--priority : job priority\n";
     print "--test : dryrun - create jobfiles\n";
     exit(1);
 }
@@ -101,6 +103,10 @@ while (my @res = $getfiles->fetchrow_array())
 	if (defined $test)
 	{
 	    $tstflag="--test";
+	}
+	if (defined $priority)
+	{
+	    $tstflag = sprintf("%s --priority %s",$tstflag, $priority);
 	}
 	my $subcmd = sprintf("perl run_condor.pl %d %s %s %s %s %s %d %d %s", $outevents, $jettrigger, $lfn, $pedestalfile, $outfilename, $outdir, $outrunnumber, $segment, $tstflag);
 	print "cmd: $subcmd\n";
