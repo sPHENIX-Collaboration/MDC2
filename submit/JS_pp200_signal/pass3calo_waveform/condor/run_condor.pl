@@ -5,19 +5,21 @@ use warnings;
 use Getopt::Long;
 use File::Path;
 
+my $priority = 100;
 my $test;
-GetOptions("test"=>\$test);
+GetOptions("test"=>\$test, "priority:i"=>\$priority);
 if ($#ARGV < 5)
 {
     print "usage: run_condor.pl <events> <jettrigger> <g4hit infile> <cluster-nozero infile> <outfile> <outdir> <runnumber> <sequence>\n";
     print "options:\n";
+    print "--priority : job priority\n";
     print "-test: testmode - no condor submission\n";
     exit(-2);
 }
 
 my $localdir=`pwd`;
 chomp $localdir;
-my $baseprio = 53;
+my $baseprio = $priority;
 my $rundir = sprintf("%s/../rundir",$localdir);
 my $executable = sprintf("%s/run_pass3calo_waveform_js.sh",$rundir);
 my $nevents = $ARGV[0];
@@ -30,7 +32,7 @@ my $runnumber = $ARGV[6];
 my $sequence = $ARGV[7];
 if ($sequence < 100)
 {
-    $baseprio = 90;
+    $baseprio = $baseprio + 100;
 }
 my $condorlistfile = sprintf("condor.list");
 my $suffix = sprintf("_%s-%010d-%06d",$jettrigger,$runnumber,$sequence);
