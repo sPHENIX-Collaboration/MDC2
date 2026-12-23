@@ -6,24 +6,26 @@ use Getopt::Long;
 use File::Path;
 use File::Basename;
 
+my $priority = 100;
 my $test;
 my $memory = sprintf("8000MB");
 my $overwrite;
 
-GetOptions("memory:s" => \$memory, "overwrite"=>\$overwrite, "test"=>\$test);
+GetOptions("memory:s" => \$memory, "overwrite"=>\$overwrite, "test"=>\$test, "priority:i"=>\$priority);
 if ($#ARGV < 11)
 {
     print "usage: run_condor.pl <events> <jettrigger> <trk embedfile> <bbc embedfile> <calo embedfile> <truth embedfile> <outdir> <build> <runnumber> <sequence> <fm range> <pileup>\n";
     print "options:\n";
     print "--memory: memory requirement\n";
     print "--overwrite : overwrite existing jobfiles\n";
+    print "--priority : job priority\n";
     print "--test: testmode - no condor submission\n";
     exit(-2);
 }
 
 my $localdir=`pwd`;
 chomp $localdir;
-my $baseprio = 52;
+my $baseprio = $priority;
 my $rundir = sprintf("%s/../rundir",$localdir);
 my $executable = sprintf("%s/run_pass2_embed_oo_js.sh",$rundir);
 my $nevents = $ARGV[0];
@@ -40,7 +42,7 @@ my $fm = $ARGV[10];
 my $pileup = $ARGV[11];
 if ($sequence < 100)
 {
-    $baseprio = 90;
+    $baseprio = $baseprio + 100;
 }
 my $batchname = sprintf("%s %s",basename($executable),$jettrigger);
 my $condorlistfile = sprintf("condor.list");
