@@ -16,12 +16,13 @@ my $overwrite;
 my $runnumber;
 my $outrunnumber;
 my $shared;
+my $priority = 100;
 my $test;
 my $pileup;
 my $verbosity = 0;
 my $num_background = 20;
 my $segment_background_start = 25000;
-GetOptions("build:s" => \$build, "increment"=>\$incremental, "memory:s"=>\$memory, "outrunnumber"=>\$outrunnumber, "overwrite"=> \$overwrite, "pileup:s" => \$pileup, "run:i" =>\$runnumber, "shared" => \$shared, "test"=>\$test, "verbosity:i" => \$verbosity);
+GetOptions("build:s" => \$build, "increment"=>\$incremental, "memory:s"=>\$memory, "outrunnumber"=>\$outrunnumber, "overwrite"=> \$overwrite, "pileup:s" => \$pileup, "run:i" =>\$runnumber, "shared" => \$shared, "test"=>\$test, "verbosity:i" => \$verbosity, "priority:i"=>\$priority);
 if ($#ARGV < 1)
 {
     print "usage: run_all.pl <number of jobs> <\"Jet10\", \"Jet30\", \"Jet40\", \"PhotonJet\", \"PhotonJet5\", \"PhotonJet10\", \"PhotonJet20\", \"Detroit\" production>\n";
@@ -32,6 +33,7 @@ if ($#ARGV < 1)
     print "--pileup : collision rate (with unit, kHz, MHz)\n";
     print "--run: <runnumber>\n";
     print "--shared : submit jobs to shared pool\n";
+    print "--priority : job priority\n";
     print "--test : dryrun - create jobfiles\n";
     exit(1);
 }
@@ -199,6 +201,10 @@ while (my @res = $getfiles->fetchrow_array())
         if (defined $overwrite)
 	{
 	    $tstflag= sprintf("%s --overwrite",$tstflag);
+	}
+	if (defined $priority)
+	{
+	    $tstflag = sprintf("%s --priority %s",$tstflag, $priority);
 	}
 	my $subcmd = sprintf("perl run_condor.pl %d %s %s %s %s %s %s %s %d %d %s", $outevents, $jettrigger, $lfn, $bkglistfile, $outfilename, $outdir, $build, $pileup, $runnumber, $segment, $tstflag);
 	print "cmd: $subcmd\n";
