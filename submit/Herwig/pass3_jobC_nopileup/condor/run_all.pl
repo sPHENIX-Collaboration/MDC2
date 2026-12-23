@@ -127,7 +127,7 @@ while (my @res = $getclusterfiles->fetchrow_array())
     $clusterhash{sprintf("%06d",$res[1])} = $res[0];
 }
 $getclusterfiles->finish();
-foreach my $segment (sort { $a <=> $b } keys %trackhash)
+foreach my $segment (sort { $a <=> $b } keys %trkhash)
 {
     if (! exists $clusterhash{$segment})
     {

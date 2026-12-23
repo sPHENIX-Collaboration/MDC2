@@ -131,7 +131,7 @@ while (my @res = $getmbdepdfiles->fetchrow_array())
 }
 $getmbdepdfiles->finish();
 
-foreach my $segment (sort { $a <=> $b } keys %trackhash)
+foreach my $segment (sort { $a <=> $b } keys %trkhash)
 {
     if (! exists $mbdepdhash{$segment})
     {
