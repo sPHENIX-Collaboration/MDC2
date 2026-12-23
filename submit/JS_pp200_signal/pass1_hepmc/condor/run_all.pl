@@ -13,9 +13,10 @@ my $killexist;
 my $overwrite;
 my $runnumber;
 my $startsegment = -1;
+my $priority = 100;
 my $test;
 
-GetOptions("build:s" => \$build, "events:i"=> \$events, "increment"=>\$incremental, "killexist" => \$killexist, "overwrite" => \$overwrite, "run:i" =>\$runnumber, "startsegment:i" => \$startsegment, "test"=>\$test);
+GetOptions("build:s" => \$build, "events:i"=> \$events, "increment"=>\$incremental, "killexist" => \$killexist, "overwrite" => \$overwrite, "run:i" =>\$runnumber, "startsegment:i" => \$startsegment, "test"=>\$test, "priority:i"=>\$priority);
 if ($#ARGV < 1)
 {
     print "usage: run_all.pl <number of jobs> <\"Detroit\" production>\n";
@@ -26,6 +27,7 @@ if ($#ARGV < 1)
     print "--overwrite: overwrite job files\n";
     print "--run: <runnumber>\n";
     print "--startsegment: starting segment\n";
+    print "--priority : job priority\n";
     print "--test : dryrun - create jobfiles\n";
     exit(1);
 }
@@ -139,6 +141,10 @@ OUTER: for (my $isub = 0; $isub < $maxsubmit; $isub++)
 	if (defined $overwrite)
 	{
 	    $tstflag= sprintf("%s --overwrite",$tstflag);
+	}
+	if (defined $priority)
+	{
+	    $tstflag = sprintf("%s --priority %s",$tstflag, $priority);
 	}
 	my $subcmd = sprintf("perl run_condor.pl %d %s %s %s %s %d %d %s",$events, $jettrigger, $outdir, $outfile, $build, $runnumber, $njob, $tstflag);
 	print "cmd: $subcmd\n";
