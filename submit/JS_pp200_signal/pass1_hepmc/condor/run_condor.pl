@@ -8,15 +8,17 @@ use File::Basename;
 
 my $memory = sprintf("1000MB");
 my $overwrite;
+my $priority = 100;
 my $test;
 
-GetOptions("memory:s" => \$memory, "overwrite" => \$overwrite, "test"=>\$test);
+GetOptions("memory:s" => \$memory, "overwrite" => \$overwrite, "test"=>\$test, "priority:i"=>\$priority);
 if ($#ARGV < 6)
 {
     print "num args: $#ARGV\n";
     print "usage: run_condor.pl <events> <jettrigger> <outdir> <outfile> <build>  <runnumber> <sequence>\n";
     print "options:\n";
     print "-memory: memory requirement\n";
+    print "--priority : job priority\n";
     print "-test: testmode - no condor submission\n";
     exit(-2);
 }
@@ -26,7 +28,7 @@ else
 }
 my $localdir=`pwd`;
 chomp $localdir;
-my $baseprio = 2;
+my $baseprio = $priority;
 my $rundir = sprintf("%s/../rundir",$localdir);
 my $executable = sprintf("%s/run_pass1_js.sh",$rundir);
 my $nevents = $ARGV[0];
@@ -38,7 +40,7 @@ my $runnumber = $ARGV[5];
 my $sequence = $ARGV[6];
 if ($sequence < 100)
 {
-    $baseprio = 90;
+    $baseprio = $baseprio + 100;
 }
 my $batchname = sprintf("%s %s",basename($executable),$jettrigger);
 my $condorlistfile = sprintf("condor.list");
