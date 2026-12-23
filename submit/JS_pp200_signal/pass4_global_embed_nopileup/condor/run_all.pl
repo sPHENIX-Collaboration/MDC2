@@ -16,8 +16,9 @@ my $overwrite;
 my $phenix;
 my $runnumber;
 my $shared;
+my $priority = 100;
 my $test;
-GetOptions("build:s" => \$build, "fm:s" =>\$fm, "increment"=>\$incremental, "overwrite"=> \$overwrite, "phenix" => \$phenix, "run:i" =>\$runnumber, "shared" => \$shared, "test"=>\$test);
+GetOptions("build:s" => \$build, "fm:s" =>\$fm, "increment"=>\$incremental, "overwrite"=> \$overwrite, "phenix" => \$phenix, "run:i" =>\$runnumber, "shared" => \$shared, "test"=>\$test, "priority:i"=>\$priority);
 if ($#ARGV < 1)
 {
     print "usage: run_all.pl <number of jobs> <\"Jet10\", \"Jet15\", \"Jet20\", \"Jet30\", \"Jet40\", \"Jet50\", \"PhotonJet\", \"PhotonJet5\", \"PhotonJet10\", \"PhotonJet20\" or \"Detroit\" production>\n";
@@ -28,6 +29,7 @@ if ($#ARGV < 1)
     print "--overwrite : overwrite exiting jobfiles\n";
     print "--phenix : submit using condor.job.phenix\n";
     print "--run: <runnumber>\n";
+    print "--priority : job priority\n";
     print "--test : dryrun - create jobfiles\n";
     exit(1);
 }
@@ -131,6 +133,10 @@ while (my @res = $getfiles->fetchrow_array())
         elsif (defined $overwrite)
 	{
 	    $tstflag="--overwrite";
+	}
+	if (defined $priority)
+	{
+	    $tstflag = sprintf("%s --priority %s",$tstflag, $priority);
 	}
 	my $subcmd = sprintf("perl run_condor.pl %d %s %s %s %s %s %d %d %s %s", $outevents, $jettrigger, $lfn, $outfilename, $outdir, $build, $runnumber, $segment, $fm, $tstflag);
 	print "cmd: $subcmd\n";
