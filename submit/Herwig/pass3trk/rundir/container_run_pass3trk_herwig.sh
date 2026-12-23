@@ -73,7 +73,7 @@ root.exe -q -b  Fun4All_G4_Pass3Trk.C\($1,\"$2\",\"$3\",\"$4\",\"$5\",\"$9\",\"$
 #get a file listing
 #ls -l
 
-timedirname=/sphenix/sim/sim01/sphnxpro/mdc2/logs/herwig/pass3trk/timing.run${7}/${9}/${5}
+timedirname=/sphenix/sim/sim01/sphnxpro/mdc2/logs/Herwig/pass3trk/timing.run${7}/${9}/${5}
 
 [ ! -d $timedirname ] &&  mkdir -p $timedirname
 
