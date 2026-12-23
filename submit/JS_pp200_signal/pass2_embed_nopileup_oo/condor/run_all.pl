@@ -15,8 +15,9 @@ my $outevents = 0;
 my $overwrite;
 my $runnumber;
 my $startsegment = 0;
+my $priority = 100;
 my $test;
-GetOptions("build:s" => \$build, "events:i"=> \$outevents, "fm:s" =>\$fm, "increment"=>\$incremental, "overwrite"=> \$overwrite, "run:i" =>\$runnumber, "startsegment:i" => \$startsegment, "test"=>\$test);
+GetOptions("build:s" => \$build, "events:i"=> \$outevents, "fm:s" =>\$fm, "increment"=>\$incremental, "overwrite"=> \$overwrite, "run:i" =>\$runnumber, "startsegment:i" => \$startsegment, "test"=>\$test, "priority:i"=>\$priority);
 if ($#ARGV < 1)
 {
     print "usage: run_all.pl <number of jobs> <\"Jet5\">, <\"Jet10\">, <\"Jet12\">, <\"Jet15\">, <\"Jet20\">, <\"Jet30\">, <\"Jet40\">, <\"Jet50\">, <\"Jet60\">, <\"Jet70\">, <\"PhotonJet\">, <\"PhotonJet5\">, <\"PhotonJet10\">, <\"PhotonJet20\">, <\"Detroit\"> production>\n";
@@ -27,6 +28,7 @@ if ($#ARGV < 1)
     print "--overwrite : overwrite exiting jobfiles\n";
     print "--run: <runnumber>\n";
     print "--startsegment: starting segment\n";
+    print "--priority : job priority\n";
     print "--test : dryrun - create jobfiles\n";
     exit(1);
 }
@@ -150,6 +152,10 @@ while (my @res = $getfiles->fetchrow_array())
         elsif (defined $overwrite)
 	{
 	    $tstflag="--overwrite";
+	}
+	if (defined $priority)
+	{
+	    $tstflag = sprintf("%s --priority %s",$tstflag, $priority);
 	}
 	my $subcmd = sprintf("perl run_condor.pl %d %s %s %s %s %d %d %s %s", $outevents, $jettrigger, $lfn, $outdir, $build, $runnumber, $segment, $fm, $tstflag);
 	print "cmd: $subcmd\n";
