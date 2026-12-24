@@ -24,9 +24,6 @@ void CreateDstOutput(int runnumber, int segment, const string &jettrigger,
 {
   auto se = Fun4AllServer::instance();
 
-  // string embedinto = "_sHijing_" + fmrange + "_50kHz_bkg_0_20fm";
-  // char segrun[100];
-  // snprintf(segrun, 100, "%s-%010d-%06d", embedinto.c_str(), runnumber, segment);
   std::string suffix = std::format("_pythia8_{}_sHijing_OO_{}_{}_bkg_0_15fm-{:010d}-{:06d}.root",
 				   jettrigger,fmrange,pileup,runnumber, segment);
   string FullOutFile = "DST_TRUTH" + suffix;
