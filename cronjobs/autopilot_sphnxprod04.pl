@@ -89,9 +89,9 @@ my %submitdir = (
 #    "Herwig/pass3_jobC_nopileup/condor" => ("--build ana.584 allruns"),
 #    "Herwig/pass3_jobA_nopileup/condor" => ("--build ana.584 allruns"),
 #    "Herwig/pass3_job0_nopileup/condor" => ("--build ana.584 allruns"),
-#    "Herwig/pass3_global_nopileup/condor" => ("--build ana.593 --run 28"),
-#    "Herwig/pass2jet_nopileup/condor" => ("--build ana.593 --run 28"),
-#    "Herwig/pass2_nopileup/condor" => ("--build ana.593 --disable_trk --run 28"),
+    "Herwig/pass3_global_nopileup/condor" => ("--build ana.593 --run 28 --priority 100000"),
+    "Herwig/pass2jet_nopileup/condor" => ("--build ana.593 --run 28 --priority 100000"),
+    "Herwig/pass2_nopileup/condor" => ("--build ana.593 --disable_trk --run 28 --priority 100000"),
     "Herwig/pass1/condor" => ("--build ana.593 --run 28 --priority 100000 --segments 1"),
 
     # Herwig with pileup
