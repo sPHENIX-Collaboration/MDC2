@@ -161,11 +161,12 @@ void Fun4All_G4_Calo(
   // get seed
   unsigned int seed = PHRandomSeed();
   randGen.SetSeed(seed);
-  // a int from 0 to 3259
-  int sequence = randGen.Integer(3260);
 
-  int pedestalrun = 54256;
-  std::string pedestalname = std::format("pedestal-{:08}-{:05}.root",pedestalrun, sequence);
+  std::pair<int, int> pedestalrun = getCaloPedestalRun(40); // select 2025
+  int sequence = randGen.Integer(pedestalrun.second);
+
+  std::string pedestalname = std::format("pedestal-{:08}-{:05}.root",pedestalrun.first, sequence);
+  std::cout << "Pedestal File: " << pedestalname << std::endl;
 
   Fun4AllInputManager *hitsin = new Fun4AllNoSyncDstInputManager("DST2");
   hitsin->NoRunTTree(); // suppress error message about missing T1 TTree
