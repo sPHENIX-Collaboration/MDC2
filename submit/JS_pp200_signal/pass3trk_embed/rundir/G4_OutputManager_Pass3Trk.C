@@ -21,14 +21,10 @@ void CreateDstOutput(int runnumber, int segment, const string &jettrigger,
 {
   auto se = Fun4AllServer::instance();
 
-  string embedinto = "_sHijing_" + fmrange + "_" + pileup + "_bkg_0_20fm";
-  char segrun[100];
-  snprintf(segrun, 100, "%s-%010d-%06d", embedinto.c_str(), runnumber, segment);
-  string FullOutFile =
-      "DST_TRUTH_pythia8_" + jettrigger + string(segrun) + ".root";
-  ;
-  Fun4AllOutputManager *out =
-      new Fun4AllDstOutputManager("TRUTHOUT", FullOutFile);
+  std::string suffix = std::format("_pythia8_{}_sHijing_{}_{}_bkg_0_15fm-{:010d}-{:06d}.root",
+				   jettrigger,fmrange,pileup,runnumber, segment);
+  string FullOutFile = "DST_TRUTH" + suffix;
+  Fun4AllOutputManager *out = new Fun4AllDstOutputManager("TRUTHOUT", FullOutFile);
   AddCommonNodes(out);
   out->AddNode("PHHepMCGenEventMap");
   out->AddNode("G4HIT_BH_1");
@@ -37,8 +33,7 @@ void CreateDstOutput(int runnumber, int segment, const string &jettrigger,
   se->registerOutputManager(out);
   OUTPUTMANAGER::outfiles.insert(FullOutFile);
 
-  FullOutFile = "DST_TRKR_HIT_pythia8_" + jettrigger + string(segrun) + ".root";
-  ;
+  FullOutFile = "DST_TRKR_HIT" + suffix;
   out = new Fun4AllDstOutputManager("TRKROUT", FullOutFile);
   AddCommonNodes(out);
   out->AddNode("TRKR_HITSET");
@@ -59,25 +54,25 @@ void DstOutput_move()
   {
     if (PRODUCTION::SaveOutputDir == ".")
     {
-      cout << "not copying files to themselves" << endl;
+      std::cout << "not copying files to themselves" << std::endl;
       return;
     }
-    string copyscript = "copyscript.pl";
+    std::string copyscript = "copyscript.pl";
     std::ifstream f(copyscript);
     bool scriptexists = f.good();
     f.close();
     std::ofstream flist("copyscript.sh");
     bool copyscriptexists = flist.good();
-    for (auto iter = OUTPUTMANAGER::outfiles.begin(); iter != OUTPUTMANAGER::outfiles.end(); ++iter)
+    for (const auto &outfile : OUTPUTMANAGER::outfiles)
     {
-      string mvcmd;
+      std::string mvcmd;
       if (scriptexists)
       {
-        mvcmd = "perl " + copyscript + " -outdir " + PRODUCTION::SaveOutputDir + " " + *iter;
+        mvcmd = std::format("perl {}  -outdir {} {}", copyscript, PRODUCTION::SaveOutputDir, outfile);
       }
       else
       {
-	mvcmd = "cp " + *iter + " " + PRODUCTION::SaveOutputDir;
+	mvcmd = std::format("cp {} {}", outfile, PRODUCTION::SaveOutputDir);
       }
       if (copyscriptexists)
       {
