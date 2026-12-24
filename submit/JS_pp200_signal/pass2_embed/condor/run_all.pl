@@ -7,6 +7,13 @@ use File::Basename;
 use Getopt::Long;
 use DBI;
 
+my $hostname = `hostname`;
+chomp $hostname;
+if ($hostname !~ /sphnxprod/)
+{
+    print "submit only from sphnxprod hosts\n";
+    exit(1);
+}
 
 my $build;
 my $incremental;
@@ -34,13 +41,6 @@ if ($#ARGV < 1)
 }
 my $isbad = 0;
 
-my $hostname = `hostname`;
-chomp $hostname;
-if ($hostname !~ /sphnxprod/)
-{
-    print "submit only from sphnxprod hosts\n";
-    $isbad = 1;
-}
 if (! defined $pileup)
 {
     print "need pileup (with unit kHz)\n";

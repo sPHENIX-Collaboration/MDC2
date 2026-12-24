@@ -5,6 +5,14 @@ use warnings;
 use File::Path;
 use Getopt::Long;
 
+my $hostname = `hostname`;
+chomp $hostname;
+if ($hostname !~ /sphnxprod/)
+{
+    print "submit only from sphnxprod hosts\n";
+    exit(1);
+}
+
 my $build;
 my $incremental;
 my $killexist;
@@ -52,13 +60,6 @@ if ($isbad > 0)
     exit(1);
 }
 
-my $hostname = `hostname`;
-chomp $hostname;
-if ($hostname !~ /sphnxprod/)
-{
-    print "submit only from sphnxprod nodes\n";
-    exit(1);
-}
 
 my $maxsubmit = $ARGV[0];
 my $jettrigger = $ARGV[1];

@@ -7,6 +7,13 @@ use File::Basename;
 use Getopt::Long;
 use DBI;
 
+my $hostname = `hostname`;
+chomp $hostname;
+if ($hostname !~ /sphnxprod/)
+{
+    print "submit only from sphnxprod hosts\n";
+    exit(1);
+}
 
 my $build;
 my $fm = "0_15fm";
@@ -38,13 +45,6 @@ if ($#ARGV < 1)
 
 my $isbad = 0;
 
-my $hostname = `hostname`;
-chomp $hostname;
-if ($hostname !~ /sphnxprod/)
-{
-    print "submit only from sphnxprodhosts\n";
-    $isbad = 1;
-}
 if (! defined $runnumber)
 {
     print "need runnumber with --run <runnumber>\n";

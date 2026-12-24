@@ -6,6 +6,14 @@ use File::Path;
 use Getopt::Long;
 use DBI;
 
+my $hostname = `hostname`;
+chomp $hostname;
+if ($hostname !~ /sphnxprod/)
+{
+    print "submit only from sphnxprod hosts\n";
+    exit(1);
+}
+
 my $build;
 my $events = 200000;
 my $incremental;
@@ -59,13 +67,6 @@ my $dbh = DBI->connect("dbi:ODBC:FileCatalog","phnxrc") || die $DBI::errstr;
 $dbh->{LongReadLen}=2000; # full file paths need to fit in here
 my $chkfile = $dbh->prepare("select filename from datasets where filename = ?");
 
-my $hostname = `hostname`;
-chomp $hostname;
-if ($hostname !~ /sphnxprod/)
-{
-    print "submit only from sphnxprod nodes\n";
-    exit(1);
-}
 
 my $maxsubmit = $ARGV[0];
 my $jettrigger = $ARGV[1];
