@@ -20,7 +20,7 @@ my $test;
 GetOptions("build:s" => \$build, "fm:s" =>\$fm, "increment"=>\$incremental, "overwrite"=> \$overwrite, "run:i" =>\$runnumber, "startsegment:i" => \$startsegment, "test"=>\$test, "priority:i"=>\$priority);
 if ($#ARGV < 1)
 {
-    print "usage: run_all.pl <number of jobs> <\"Jet10\">, <\"Jet15\">, <\"Jet20\">, <\"Jet30\">, <\"Jet40\">, <\"Jet50\">, <\"PhotonJet\">, <\"PhotonJet5\">, <\"PhotonJet10\">, <\"PhotonJet20\">, <\"Detroit\"> production>\n";
+    print "usage: run_all.pl <number of jobs> <\"Eta3\", \"Eta8\", \"Jet3\", \"Jet5\", \"Jet8\", \"Jet10\", \"Jet12\", \"Jet15\", \"Jet20\", \"Jet30\", \"Jet40\", \"Jet50\", \"Jet60\", \"Jet70\", \"Jet80\", \"PhotonJet\", \"PhotonJet3\", \"PhotonJet5\", \"PhotonJet10\", \"PhotonJet20\", \"Detroit\" production>\n";
     print "parameters:\n";
     print "--build: <ana build>\n";
     print "--fm : fermi range for embedding\n";
@@ -65,19 +65,29 @@ if ($isbad > 0)
 
 my $maxsubmit = $ARGV[0];
 my $jettrigger = $ARGV[1];
-if ($jettrigger  ne "Jet10" &&
+if ($jettrigger  ne "Eta3" &&
+    $jettrigger  ne "Eta8" &&
+    $jettrigger  ne "Jet3" &&
+    $jettrigger  ne "Jet5" &&
+    $jettrigger  ne "Jet8" &&
+    $jettrigger  ne "Jet10" &&
+    $jettrigger  ne "Jet12" &&
     $jettrigger  ne "Jet20" &&
     $jettrigger  ne "Jet15" &&
     $jettrigger  ne "Jet30" &&
     $jettrigger  ne "Jet40" &&
     $jettrigger  ne "Jet50" &&
+    $jettrigger  ne "Jet60" &&
+    $jettrigger  ne "Jet70" &&
+    $jettrigger  ne "Jet80" &&
     $jettrigger  ne "PhotonJet" &&
+    $jettrigger  ne "PhotonJet3" &&
     $jettrigger  ne "PhotonJet5" &&
     $jettrigger  ne "PhotonJet10" &&
     $jettrigger  ne "PhotonJet20" &&
     $jettrigger  ne "Detroit")
 {
-    print "second argument has to be Jet10, Jet30, Jet40, PhotonJet, PhotonJet5, PhotonJet10, PhotonJet20 or Detroit\n";
+    print "second argument has to be Eta3, Eta8, Jet3, Jet5, Jet8, Jet10, Jet12, Jet15, Jet20, Jet30, Jet40, Jet50, Jet60, Jet70, Jet80, PhotonJet, PhotonJet3, PhotonJet5, PhotonJet10, PhotonJet20 or Detroit\n";
     exit(1);
 }
 
