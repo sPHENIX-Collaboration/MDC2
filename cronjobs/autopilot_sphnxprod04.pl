@@ -181,7 +181,6 @@ my %submitdir = (
 #    "JS_pp200_signal/pass2_embed/condor" => (""),
     "JS_pp200_signal/pass3jet_embed/condor" => ("--build ana.593 --fm 0_20fm pileup --priority 200000 --run 30"),
 #    "JS_pp200_signal/pass3calo_embed/condor" => (""),
-#    "JS_pp200_signal/pass3calo_nozero_embed/condor" => ("--fm 0_488fm"),
 #    "JS_pp200_signal/pass3_bbcepd_embed/condor" => (""),
 #    "JS_pp200_signal/pass3trk_embed/condor" => (""),
 #    "JS_pp200_signal/pass4jet_embed/condor" => (""),
