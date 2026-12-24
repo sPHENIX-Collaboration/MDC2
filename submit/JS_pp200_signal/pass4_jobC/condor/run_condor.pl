@@ -82,7 +82,6 @@ print F "request_memory = $memory\n";
 print F "retry_request_memory_increase = RequestMemory + 2000\n";
 print F "retry_request_memory_max = 8000MB\n";
 print F "batch_name = \"$batchname\"\n";
-print F "batch_name = \"$batchname\"\n";
 print F "Priority = $baseprio\n";
 print F "job_lease_duration = 3600\n";
 print F "Queue 1\n";
