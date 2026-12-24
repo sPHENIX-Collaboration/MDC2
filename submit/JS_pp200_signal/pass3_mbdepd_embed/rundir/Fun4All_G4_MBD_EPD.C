@@ -29,7 +29,8 @@ int Fun4All_G4_MBD_EPD(
     const string &inputFile2 = "DST_TRUTH_G4HIT_pythia8_Jet10_sHijing_0_20fm_50kHz_bkg_0_20fm-0000000023-00000.root",
     const string &outputFile = "DST_MBD_EPD_pythia8_Jet10_sHijing_0_20fm_50kHz_bkg_0_20fm-0000000023-00000.root",
     const string &outdir = ".",
-    const string &cdbtag = "MDC2")
+    const string &cdbtag = "MDC2",
+    const string &gitcommit = "none")
 {
   Fun4AllServer *se = Fun4AllServer::instance();
   se->Verbosity(1);
@@ -49,7 +50,14 @@ int Fun4All_G4_MBD_EPD(
   // or set it to a fixed value so you can debug your code
   //  rc->set_IntFlag("RANDOMSEED", 12345);
 
-  SaveGitTags(); // save the git tags from rebuild.info as rc string flags
+  if (gitcommit != "none")
+  {
+    SaveGitTags(gitcommit);
+  }
+  else
+  {
+    SaveGitTags();
+  }
 
   //===============
   // conditions DB flags
