@@ -8,7 +8,7 @@ use File::Basename;
 
 my $priority = 100;
 my $test;
-my $memory = sprintf("5800MB"); # 50GeV jets observed < 5600MB
+my $memory = sprintf("5000MB"); # 50GeV jets observed < 5600MB
 my $overwrite;
 
 GetOptions("memory:s" => \$memory, "overwrite"=>\$overwrite, "test"=>\$test, "priority:i"=>\$priority);
@@ -78,7 +78,7 @@ print F "Initialdir  	= $rundir\n";
 print F "PeriodicHold    = (NumJobStarts>=1 && JobStatus == 1 && !(ON_EVICT_CHECK_RequestMemory_REQUIREMENTS))\n";
 print F "request_memory = $memory\n";
 print F "retry_request_memory_increase = RequestMemory + 2000\n";
-print F "retry_request_memory_max = 9800MB\n";
+print F "retry_request_memory_max = 9000MB\n";
 print F "Priority = $baseprio\n";
 print F "batch_name = \"$batchname\"\n";
 print F "job_lease_duration = 3600\n";

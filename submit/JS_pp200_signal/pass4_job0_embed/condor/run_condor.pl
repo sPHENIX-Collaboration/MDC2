@@ -4,15 +4,18 @@ use strict;
 use warnings;
 use Getopt::Long;
 use File::Path;
+use File::Basename;
 
 my $priority = 100;
+my $memory = sprintf("4000MB");
 my $test;
 my $overwrite;
-GetOptions("overwrite"=> \$overwrite, "test"=>\$test, "priority:i"=>\$priority);
+GetOptions("memory:s"=>\$memory, "overwrite"=> \$overwrite, "test"=>\$test, "priority:i"=>\$priority);
 if ($#ARGV < 9)
 {
     print "usage: run_condor.pl <events> <jettrigger> <infile> <outfile> <outdir> <build> <runnumber> <sequence> <fm range> <pileup>\n";
     print "options:\n";
+    print "--memory: memory requirement\n";
     print "--overwrite : overwrite exiting jobfiles\n";
     print "--priority : job priority\n";
     print "-test: testmode - no condor submission\n";
@@ -38,6 +41,7 @@ if ($sequence < 100)
 {
     $baseprio = $baseprio + 100;
 }
+my $batchname = sprintf("%s %s %s",basename($executable),$jettrigger,$pileup);
 my $condorlistfile = sprintf("condor.list");
 my $suffix = sprintf("%s-%010d-%06d",$jettrigger,$runnumber,$sequence);
 my $logdir = sprintf("%s/log/run%d/%s/%s/%s",$localdir,$runnumber,$fm,$pileup,$jettrigger);
@@ -80,9 +84,10 @@ print F "Error 		= $errfile\n";
 print F "Log  		= $condorlogfile\n";
 print F "Initialdir  	= $rundir\n";
 print F "PeriodicHold    = (NumJobStarts>=1 && JobStatus == 1 && !(ON_EVICT_CHECK_RequestMemory_REQUIREMENTS))\n";
-print F "request_memory = 4096MB\n";
+print F "request_memory = $memory\n";
 print F "retry_request_memory_increase = RequestMemory + 2000\n";
-print F "retry_request_memory_max = 8096MB\n";
+print F "retry_request_memory_max = 8000MB\n";
+print F "batch_name = \"$batchname\"\n";
 print F "Priority = $baseprio\n";
 print F "job_lease_duration = 3600\n";
 print F "Queue 1\n";
@@ -97,5 +102,5 @@ close(F);
 #}
 
 open(F,">>$condorlistfile");
-print F "$executable, $nevents, $infile, $dstoutfile, $dstoutdir, $jettrigger, $build, $runnumber, $sequence, $fm, $pileup, $outfile, $errfile, $condorlogfile, $rundir, $baseprio\n";
+print F "$executable, $nevents, $infile, $dstoutfile, $dstoutdir, $jettrigger, $build, $runnumber, $sequence, $fm, $pileup, $outfile, $errfile, $condorlogfile, $rundir, $baseprio, $memory, $batchname\n";
 close(F);

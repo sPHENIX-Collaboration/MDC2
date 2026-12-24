@@ -9,11 +9,12 @@ use File::Basename;
 my $priority = 100;
 my $test;
 my $memory = sprintf("1500MB");
-GetOptions("test"=>\$test, "priority:i"=>\$priority);
+GetOptions("memory:s"=>\$memory, "test"=>\$test, "priority:i"=>\$priority);
 if ($#ARGV < 9)
 {
     print "usage: run_condor.pl <events> <jettrigger> <mbd infile> <truth infile> <outfile> <outdir> <build> <runnumber> <sequence> <fm range> <pileup>\n";
     print "options:\n";
+    print "--memory: memory requirement\n";
     print "--priority : job priority\n";
     print "-test: testmode - no condor submission\n";
     exit(-2);
@@ -93,5 +94,5 @@ close(F);
 #}
 
 open(F,">>$condorlistfile");
-print F "$executable, $nevents, $infile0 $infile1, $dstoutfile, $dstoutdir, $jettrigger,$build,  $runnumber, $sequence, $outfile, $errfile, $condorlogfile, $rundir, $baseprio, $memory, $batchname\n";
+print F "$executable, $nevents, $infile0, $infile1, $dstoutfile, $dstoutdir, $jettrigger, $build, $runnumber, $sequence, $outfile, $errfile, $condorlogfile, $rundir, $baseprio, $memory, $batchname\n";
 close(F);

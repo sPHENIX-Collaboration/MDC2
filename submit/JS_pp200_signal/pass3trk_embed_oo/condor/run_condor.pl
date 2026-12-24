@@ -10,11 +10,12 @@ my $priority = 100;
 my $test;
 my $overwrite;
 my $memory = sprintf("5000MB");
-GetOptions("test"=>\$test, "overwrite"=> \$overwrite, "priority:i"=>\$priority);
+GetOptions("memory:s"=>\$memory, "test"=>\$test, "overwrite"=> \$overwrite, "priority:i"=>\$priority);
 if ($#ARGV < 9)
 {
     print "usage: run_condor.pl <events> <jettrigger> <trk infile> <truth infile> <outdir> <build> <runnumber> <sequence> <fm range> <pileup>\n";
     print "options:\n";
+    print "--memory: memory requirement\n";
     print "--overwrite : overwrite exiting jobfiles\n";
     print "--priority : job priority\n";
     print "-test: testmode - no condor submission\n";

@@ -10,12 +10,13 @@ my $priority = 100;
 my $test;
 my $overwrite;
 my $memory = sprintf("2000MB");
-GetOptions("test"=>\$test, "overwrite"=>\$overwrite, "priority:i"=>\$priority);
+GetOptions("memory:s"=>\$memory, "test"=>\$test, "overwrite"=>\$overwrite, "priority:i"=>\$priority);
 if ($#ARGV < 9)
 {
     print "too few arguments: need 10 positional arguments\n";
     print "usage: run_condor.pl <events>  <jettrigger> <g4hit infile> <outfile> <outdir> <build> <runnumber> <sequence> <fm range> <pileup>\n";
     print "options:\n";
+    print "--memory: memory requirement\n";
     print "--overwrite : overwrite existing jobfiles\n";
     print "--priority : job priority\n";
     print "--test: testmode - no condor submission\n";

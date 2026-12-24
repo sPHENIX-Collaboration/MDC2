@@ -4,13 +4,16 @@ use strict;
 use warnings;
 use Getopt::Long;
 use File::Path;
+use File::Basename;
 
+my $memory = sprintf("4000MB");
 my $test;
-GetOptions("test"=>\$test);
+GetOptions("memory:s"=>\$memory, "test"=>\$test);
 if ($#ARGV < 8)
 {
     print "usage: run_condor.pl <events> <particle> <pmin> <pmax> <nparticles> <outdir> <outfile> <skip> <runnumber> <sequence>\n";
     print "options:\n";
+    print "--memory: memory requirement\n";
     print "-test: testmode - no condor submission\n";
     exit(-2);
 }
@@ -23,6 +26,7 @@ chomp $localdir;
 my $baseprio = 80;
 my $rundir = sprintf("%s/../rundir",$localdir);
 my $executable = sprintf("%s/run_pass1_multiple.sh",$rundir);
+my $batchname = basename($executable);
 my $nevents = $ARGV[0];
 my $particle = $ARGV[1];
 my $pmin = $ARGV[2];
@@ -72,12 +76,15 @@ print F "Output  	= $outfile\n";
 print F "Error 		= $errfile\n";
 print F "Log  		= $condorlogfile\n";
 print F "Initialdir  	= $rundir\n";
-print F "PeriodicHold 	= (NumJobStarts>=1 && JobStatus == 1)\n";
+print F "PeriodicHold    = (NumJobStarts>=1 && JobStatus == 1 && !(ON_EVICT_CHECK_RequestMemory_REQUIREMENTS))\n";
 #print F "accounting_group = group_sphenix.prod\n";
 print F "accounting_group = group_sphenix.mdc2\n";
 print F "accounting_group_user = sphnxpro\n";
 print F "Requirements = (CPU_Type == \"mdc2\")\n";
-print F "request_memory = 4096MB\n";
+print F "batch_name = \"$batchname\"\n";
+print F "request_memory = $memory\n";
+print F "retry_request_memory_increase = RequestMemory + 2000\n";
+print F "retry_request_memory_max = 8000MB\n";
 print F "Priority = $baseprio\n";
 print F "job_lease_duration = 3600\n";
 print F "Queue 1\n";
@@ -92,5 +99,5 @@ close(F);
 #}
 
 open(F,">>$condorlistfile");
-print F "$executable, $nevents, $particle, $pmin, $pmax, $nparticles, $dstoutfile, $dstoutdir, $runnumber, $sequence, $outfile, $errfile, $condorlogfile, $rundir, $baseprio\n";
+print F "$executable, $nevents, $particle, $pmin, $pmax, $nparticles, $dstoutfile, $dstoutdir, $runnumber, $sequence, $outfile, $errfile, $condorlogfile, $rundir, $baseprio, $memory, $batchname\n";
 close(F);
