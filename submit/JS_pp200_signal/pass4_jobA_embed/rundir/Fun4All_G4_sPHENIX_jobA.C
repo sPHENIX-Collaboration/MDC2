@@ -2,13 +2,13 @@
 
 #include <G4_Magnet.C>
 #include <G4_Production.C>
-#include <G4_RunSettings.C>
 #include <SaveGitTags.C>
-#include <Trkr_Reco.C>
 #include <Trkr_RecoInit.C>
+#include <Trkr_Reco.C>
+#include <Trkr_Clustering.C>
 
-#include <ffamodules/CDBInterface.h>
 #include <ffamodules/FlagHandler.h>
+#include <ffamodules/CDBInterface.h>
 
 #include <fun4allutils/TimerStats.h>
 
@@ -27,22 +27,20 @@ R__LOAD_LIBRARY(libfun4allutils.so)
 
 //________________________________________________________________________________________________
 int Fun4All_G4_sPHENIX_jobA(
-    const int nEvents = 0,
-    const int nSkipEvents = 0,
-    const std::string &inputFile = "DST_TRKR_CLUSTER_pythia8_Jet10_sHijing_0_20fm_50kHz_bkg_0_20fm-0000000019-00000.root",
-    const std::string &outputFile = "DST_TRACKSEEDS_pythia8_Jet10_sHijing_0_20fm_50kHz_bkg_0_20fm-0000000019-00000.root",
-    const std::string &outdir = ".",
-    const std::string &cdbtag = "MDC2",
-    const std::string &gitcommit = "none")
+  const int nEvents = 0,
+  const std::string &inputFile = "DST_TRKR_CLUSTER_pythia8_Jet10_sHijing_0_20fm_50kHz_bkg_0_20fm-0000000019-00000.root",
+  const std::string &outputFile = "DST_TRACKSEEDS_pythia8_Jet10_sHijing_0_20fm_50kHz_bkg_0_20fm-0000000019-00000.root",
+  const std::string &outdir = ".",
+  const std::string &cdbtag = "MDC2",
+  const std::string &gitcommit = "none")
 {
+
   // print inputs
   std::cout << "Fun4All_G4_sPHENIX_jobA - nEvents: " << nEvents << std::endl;
-  std::cout << "Fun4All_G4_sPHENIX_jobA - nSkipEvents: " << nSkipEvents << std::endl;
   std::cout << "Fun4All_G4_sPHENIX_jobA - inputFile: " << inputFile << std::endl;
   std::cout << "Fun4All_G4_sPHENIX_jobA - outputFile: " << outputFile << std::endl;
 
   recoConsts *rc = recoConsts::instance();
-
   if (gitcommit != "none")
   {
     SaveGitTags(gitcommit);
@@ -51,18 +49,17 @@ int Fun4All_G4_sPHENIX_jobA(
   {
     SaveGitTags();
   }
+  std::pair<int, int> runseg = Fun4AllUtils::GetRunSegment(inputFile);
+  int runnumber = runseg.first;
+  // int segment = runseg.second;
 
   //===============
   // conditions DB flags
   //===============
-  std::pair<int, int> runseg = Fun4AllUtils::GetRunSegment(inputFile);
-  int runnumber = runseg.first;
-  RunSettings(runnumber);
-
   Enable::CDB = true;
   // tag
   rc->set_StringFlag("CDB_GLOBALTAG", cdbtag);
-  rc->set_uint64Flag("TIMESTAMP", runnumber);
+  rc->set_uint64Flag("TIMESTAMP",runnumber);
 
   // set up production relatedstuff
   Enable::PRODUCTION = true;
@@ -108,12 +105,13 @@ int Fun4All_G4_sPHENIX_jobA(
   MagnetFieldInit();
   TrackingInit();
 
-  // tracking
-  Tracking_Reco_TrackSeed();
+  Mvtx_Clustering();
+  Intt_Clustering();
+  Micromegas_Clustering();
 
-  //--------------
-  // Timing module is last to register
-  //--------------
+  // tracking
+  Tracking_Reco_PolySeed();
+
   TimerStats *ts = new TimerStats();
   ts->OutFileName("jobtime.root");
   se->registerSubsystem(ts);
@@ -140,6 +138,7 @@ int Fun4All_G4_sPHENIX_jobA(
   out->AddNode("EventHeader");
   out->AddNode("TRKR_CLUSTER");
   out->AddNode("TRKR_CLUSTERCROSSINGASSOC");
+  out->AddNode("TRKR_CLUSTERHITASSOC");
   out->AddNode("SiliconTrackSeedContainer");
   out->AddNode("TpcTrackSeedContainer");
   out->AddNode("SvtxTrackSeedContainer");
@@ -149,12 +148,6 @@ int Fun4All_G4_sPHENIX_jobA(
   out->AddNode("SvtxSiliconMMTrackMap");
   se->registerOutputManager(out);
 
-  // skip events if any specified
-  if (nSkipEvents > 0)
-  {
-    se->skip(nSkipEvents);
-  }
-
   // process events
   se->run(nEvents);
 
@@ -162,12 +155,12 @@ int Fun4All_G4_sPHENIX_jobA(
   CDBInterface::instance()->Print();
   se->End();
   se->PrintTimer();
-  std::cout << "All done" << std::endl;
   delete se;
   if (Enable::PRODUCTION)
   {
     Production_MoveOutput();
   }
+  std::cout << "All done" << std::endl;
   gSystem->Exit(0);
   return 0;
 }
