@@ -17,11 +17,11 @@ namespace OUTPUTMANAGER
 void AddCommonNodes(Fun4AllOutputManager *out);
 
 void CreateDstOutput(int runnumber, int segment, const string &jettrigger,
-                     const string &fmrange, const string &pileup = "50kHz")
+                     const string &fmrange, const string &pileup)
 {
   auto se = Fun4AllServer::instance();
 
-  std::string suffix = std::format("_pythia8_{}_sHijing_{}_{}_bkg_0_15fm-{:010d}-{:06d}.root",
+  std::string suffix = std::format("_pythia8_{}_sHijing_{}_{}_bkg_0_20fm-{:010d}-{:06d}.root",
 				   jettrigger,fmrange,pileup,runnumber, segment);
   string FullOutFile = "DST_TRUTH" + suffix;
   Fun4AllOutputManager *out = new Fun4AllDstOutputManager("TRUTHOUT", FullOutFile);
