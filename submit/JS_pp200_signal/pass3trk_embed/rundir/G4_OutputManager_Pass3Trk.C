@@ -9,21 +9,25 @@
 #include <fun4all/Fun4AllOutputManager.h>
 #include <fun4all/Fun4AllServer.h>
 
+#include <format>
+#include <fstream>
+#include <string>
+
 namespace OUTPUTMANAGER
 {
-  set<string> outfiles;
+  std::set<std::string> outfiles;
 }
 
 void AddCommonNodes(Fun4AllOutputManager *out);
 
-void CreateDstOutput(int runnumber, int segment, const string &jettrigger,
-                     const string &fmrange, const string &pileup)
+void CreateDstOutput(int runnumber, int segment, const std::string &jettrigger,
+                     const std::string &fmrange, const std::string &pileup)
 {
-  auto se = Fun4AllServer::instance();
+  auto *se = Fun4AllServer::instance();
 
-  std::string suffix = std::format("_pythia8_{}_sHijing_{}_{}_bkg_0_20fm-{:010d}-{:06d}.root",
-				   jettrigger,fmrange,pileup,runnumber, segment);
-  string FullOutFile = "DST_TRUTH" + suffix;
+  std::string suffix = std::format("_pythia8_{}_sHijing_{}_{}_bkg_{}-{:010d}-{:06d}.root",
+				   fmrange, jettrigger, fmrange, pileup, runnumber, segment);
+  std::string FullOutFile = "DST_TRUTH" + suffix;
   Fun4AllOutputManager *out = new Fun4AllDstOutputManager("TRUTHOUT", FullOutFile);
   AddCommonNodes(out);
   out->AddNode("PHHepMCGenEventMap");

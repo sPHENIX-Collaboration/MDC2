@@ -28,14 +28,14 @@ R__LOAD_LIBRARY(libfun4allutils.so)
 
 int Fun4All_G4_Pass3Trk(
     const int nEvents = 1,
-    const string &inputFile0 = "DST_TRKR_G4HIT_pythia8_Jet30_sHijing_0_20fm_26kHz_bkg_0_20fm-0000000007-00000.root",
-    const string &inputFile1 = "DST_TRUTH_G4HIT_pythia8_Jet30_sHijing_0_20fm_26kHz_bkg_0_20fm-0000000007-00000.root",
-    const string &outdir = ".",
-    const string &jettrigger = "Jet30",
-    const string &fmrange = "0_20fm",
-    const string &cdbtag = "MDC2",
-    const string &pileup = "26kHz",
-    const string &gitcommit = "none")
+    const std::string &inputFile0 = "DST_TRKR_G4HIT_pythia8_Jet30_sHijing_0_20fm_26kHz_bkg_0_20fm-0000000007-00000.root",
+    const std::string &inputFile1 = "DST_TRUTH_G4HIT_pythia8_Jet30_sHijing_0_20fm_26kHz_bkg_0_20fm-0000000007-00000.root",
+    const std::string &outdir = ".",
+    const std::string &jettrigger = "Jet30",
+    const std::string &fmrange = "0_20fm",
+    const std::string &cdbtag = "MDC2",
+    const std::string &pileup = "26kHz",
+    const std::string &gitcommit = "none")
 {
   Fun4AllServer *se = Fun4AllServer::instance();
   se->Verbosity(1);
@@ -64,11 +64,15 @@ int Fun4All_G4_Pass3Trk(
   //  rc->set_IntFlag("RANDOMSEED",PHRandomSeed());
   // or set it to a fixed value so you can debug your code
   //  rc->set_IntFlag("RANDOMSEED", 12345);
+  std::pair<int, int> runseg = Fun4AllUtils::GetRunSegment(inputFile0);
+  int runnumber = runseg.first;
+  int segment = abs(runseg.second);
+
   Enable::CDB = true;
   // tag
   rc->set_StringFlag("CDB_GLOBALTAG", cdbtag);
   // 64 bit timestamp
-  rc->set_uint64Flag("TIMESTAMP", CDB::timestamp);
+  rc->set_uint64Flag("TIMESTAMP", runnumber);
   CDBInterface::instance()->Verbosity(1);
 
   //===============
@@ -105,9 +109,6 @@ int Fun4All_G4_Pass3Trk(
   Enable::DSTOUT_COMPRESS = false;
   DstOut::OutputDir = outdir;
 
-  pair<int, int> runseg = Fun4AllUtils::GetRunSegment(inputFile0);
-  int runnumber = runseg.first;
-  int segment = abs(runseg.second);
   if (Enable::PRODUCTION)
   {
     PRODUCTION::SaveOutputDir = DstOut::OutputDir;
