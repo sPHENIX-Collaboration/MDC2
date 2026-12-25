@@ -24,6 +24,7 @@ if ($#ARGV < 0 || ! defined $runnumber || ! defined $build)
 {
     print "usage: run_all.pl <number of jobs>\n";
     print "parameters:\n";
+    print "--overwrite : overwrite existing jobfiles\n";
     print "--build: <ana build>\n";
     print "--disable_calo: disable cal reconstruction\n";
     print "--disable_mbd: disable mbd reconstruction\n";
@@ -156,16 +157,17 @@ while (my @res = $getfiles->fetchrow_array())
 	{
 	    $tstflag="--test";
 	}
-        elsif (defined $overwrite)
-        {
-            $tstflag="--overwrite";
-        }
+
         if (defined $memory)
         {
             $tstflag = sprintf("%s %s",$tstflag,$memory);
         }
 	my $calooutfilename = sprintf("DST_CALO_CLUSTER_ampt_0_20fm-%010d-%06d.root",$runnumber,$segment);
 	my $globaloutfilename = sprintf("DST_MBD_EPD_ampt_0_20fm-%010d-%06d.root",$runnumber,$segment);
+	if (defined $overwrite)
+	{
+	    $tstflag = sprintf("%s --overwrite",$tstflag);
+	}
 	my $subcmd = sprintf("perl run_condor.pl %d %s %s %s %s %s %s %s %d %d %d %d %d %s", $outevents, $lfn, $calooutfilename, $outdir[0], $globaloutfilename, $outdir[1], $outdir[2], $build, $runnumber, $segment, $enable_calo, $enable_mbd, $enable_trk, $tstflag);
 	print "cmd: $subcmd\n";
 	system($subcmd);

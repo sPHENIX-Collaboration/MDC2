@@ -33,7 +33,7 @@ if ($#ARGV < 1)
     print "--build: <ana build>\n";
     print "--increment : submit jobs while processing running\n";
     print "--memory : memory requirement with unit (MB)\n";
-    print "--overwrite : overwrite existing job files\n";
+    print "--overwrite : overwrite existing jobfiles\n";
     print "--run: <runnumber>\n";
     print "--shared : submit jobs to shared pool\n";
     print "--priority : job priority\n";
@@ -138,13 +138,14 @@ while (my @res = $getfiles->fetchrow_array())
         {
             $tstflag="--test";
         }
-	if (defined $overwrite)
-	{
-	    $tstflag= sprintf("%s --overwrite", $tstflag)
-	}
+
         if (defined $priority)
         {
             $tstflag = sprintf("%s --priority %s",$tstflag, $priority);
+        }
+        if (defined $overwrite)
+        {
+            $tstflag = sprintf("%s --overwrite",$tstflag);
         }
         my $subcmd = sprintf("perl run_condor.pl %d %s %s %s %s %s %d %d %s", $outevents, $jettrigger, $lfn, $outfilename, $outdir, $build, $runnumber, $segment, $tstflag);
         print "cmd: $subcmd\n";

@@ -28,7 +28,7 @@ if ($#ARGV < 0)
     print "--killexist : delete output file if it already exists (but no jobfile)\n";
     print "-memory: <mem in MB>\n";
     print "--mom <p or pt> : use p or pt for momentum\n";
-    print "--overwrite: overwrite output\n";
+    print "--overwrite : overwrite existing jobfiles\n";
     print "--run: <runnumber>\n";
     print "--test : dryrun - create jobfiles\n";
     exit(1);
@@ -125,9 +125,10 @@ while (my @res = $getfiles->fetchrow_array())
 	{
 	    $tstflag = sprintf("%s --memory %s",$tstflag, $memory)
 	}
-        if (defined $overwrite)
+
+	if (defined $overwrite)
 	{
-	    $tstflag= sprintf("%s --overwrite",$tstflag);
+	    $tstflag = sprintf("%s --overwrite",$tstflag);
 	}
 	my $subcmd = sprintf("perl run_condor.pl %d %s %s %s %s %s %s %d %d %s", $events, $filetype, $partprop, $lfn, $outfilename, $outdir,  $build, $runnumber, $segment, $tstflag);
 	print "cmd: $subcmd\n";

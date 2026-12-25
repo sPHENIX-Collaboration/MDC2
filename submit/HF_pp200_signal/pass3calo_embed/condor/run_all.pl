@@ -10,15 +10,17 @@ use DBI;
 
 my $outevents = 0;
 my $runnumber=7;
+my $overwrite;
 my $test;
 my $incremental;
 my $shared;
 my $fm = "0_20fm";
-GetOptions("test"=>\$test, "fm:s" =>\$fm, "increment"=>\$incremental, "shared" => \$shared);
+GetOptions("overwrite"=>\$overwrite, "test"=>\$test, "fm:s" =>\$fm, "increment"=>\$incremental, "shared" => \$shared);
 if ($#ARGV < 1)
 {
     print "usage: run_all.pl <number of jobs> <\"Charm\", \"CharmD0\", \"Bottom\", \"CharmD0piKJet5\", \"CharmD0piKJet12\", \"BottomD0\" or \"JetD0\" production>\n";
     print "parameters:\n";
+    print "--overwrite : overwrite existing jobfiles\n";
     print "--fm : fermi range for embedding\n";
     print "--increment : submit jobs while processing running\n";
     print "--test : dryrun - create jobfiles\n";
@@ -95,6 +97,10 @@ while (my @res = $getfiles->fetchrow_array())
 	if (defined $test)
 	{
 	    $tstflag="--test";
+	}
+	if (defined $overwrite)
+	{
+	    $tstflag = sprintf("%s --overwrite",$tstflag);
 	}
 	my $subcmd = sprintf("perl run_condor.pl %d %s %s %s %s %d %d %s %s", $outevents, $quarkfilter, $lfn, $outfilename, $outdir, $runnumber, $segment, $fm, $tstflag);
 	print "cmd: $subcmd\n";

@@ -19,6 +19,7 @@ if ($#ARGV < 1)
 {
     print "usage: run_all.pl <number of jobs> <field: on/off>\n";
     print "parameters:\n";
+    print "--overwrite : overwrite existing jobfiles\n";
     print "--increment : submit jobs while processing running\n";
     print "--shared : submit jobs to shared pool\n";
     print "--test : dryrun - create jobfiles\n";
@@ -117,12 +118,13 @@ while (my @res = $getfiles->fetchrow_array())
 	{
 	    $tstflag="--test";
 	}
-	if (defined $overwrite)
-	{
-	    $tstflag = sprintf("%s --overwrite",$tstflag)
-	}
+
 	my $calooutfilename = sprintf("DST_CALO_CLUSTER_%s-%010d-%06d.root",$filetype,$runnumber,$segment);
 	my $globaloutfilename = sprintf("DST_MBD_EPD_%s-%010d-%06d.root",$filetype,$runnumber,$segment);
+	if (defined $overwrite)
+	{
+	    $tstflag = sprintf("%s --overwrite",$tstflag);
+	}
 	my $subcmd = sprintf("perl run_condor.pl %d %s %s %s %s %s %s %s %d %d %s", $outevents, $field, $lfn, $calooutfilename, $outdir[0], $globaloutfilename, $outdir[1], $outdir[2], $runnumber, $segment, $tstflag);
 	print "cmd: $subcmd\n";
 	system($subcmd);

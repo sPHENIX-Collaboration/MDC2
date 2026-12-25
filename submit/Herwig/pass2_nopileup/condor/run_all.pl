@@ -32,7 +32,7 @@ if ($#ARGV < 1)
     print "--disable_mbd: disable mbd reconstruction\n";
     print "--disable_trk: disable trk reconstruction\n";
     print "--increment : submit jobs while processing running\n";
-    print "--overwrite : overwrite existing job files\n";
+    print "--overwrite : overwrite existing jobfiles\n";
     print "--priority : job priority\n";
     print "--run: <runnumber>\n";
     print "--shared : submit jobs to shared pool\n";
@@ -177,10 +177,7 @@ while (my @res = $getfiles->fetchrow_array())
 	{
 	    $tstflag="--test";
 	}
-	if (defined $overwrite)
-	{
-	    $tstflag= sprintf("%s --overwrite", $tstflag)
-	}
+
         if (defined $priority)
         {
             $tstflag = sprintf("%s --priority %s",$tstflag, $priority)
@@ -188,6 +185,10 @@ while (my @res = $getfiles->fetchrow_array())
 
 	my $calooutfilename = sprintf("DST_CALO_CLUSTER_Herwig_%s-%010d-%06d.root",$jettrigger,$runnumber,$segment);
 	my $globaloutfilename = sprintf("DST_MBD_EPD_Herwig_%s-%010d-%06d.root",$jettrigger,$runnumber,$segment);
+	if (defined $overwrite)
+	{
+	    $tstflag = sprintf("%s --overwrite",$tstflag);
+	}
 	my $subcmd = sprintf("perl run_condor.pl %d %s %s %s %s %s %s %s %s %d %d %d %d %d %s", $outevents, $jettrigger, $lfn, $calooutfilename, $outdir[0], $globaloutfilename, $outdir[1], $outdir[2], $build, $runnumber, $segment, $enable_calo, $enable_mbd, $enable_trk, $tstflag);
 	print "cmd: $subcmd\n";
 	system($subcmd);

@@ -14,12 +14,14 @@ my $memory;
 my $outevents = 0;
 my $runnumber;
 my $shared;
+my $overwrite;
 my $test;
-GetOptions("build:s" => \$build, "increment"=>\$incremental, "memory:s"=>\$memory, "run:i" =>\$runnumber, "shared" => \$shared, "test"=>\$test);
+GetOptions("overwrite"=>\$overwrite, "build:s" => \$build, "increment"=>\$incremental, "memory:s"=>\$memory, "run:i" =>\$runnumber, "shared" => \$shared, "test"=>\$test);
 if ($#ARGV < 0)
 {
     print "usage: run_all.pl <number of jobs>\n";
     print "parameters:\n";
+    print "--overwrite : overwrite existing jobfiles\n";
     print "--build: <ana build>\n";
     print "--increment : submit jobs while processing running\n";
     print "--memory : memory requirement with unit (MB)\n";
@@ -103,6 +105,10 @@ while (my @res = $getfiles->fetchrow_array())
 	if (defined $memory)
 	{
 	    $tstflag=sprintf("%s --memory %s",$memory);
+	}
+	if (defined $overwrite)
+	{
+	    $tstflag = sprintf("%s --overwrite",$tstflag);
 	}
 	my $subcmd = sprintf("perl run_condor.pl %d %s %s %s %s %d %d %s", $outevents, $lfn, $outfilename, $outdir, $build, $runnumber, $segment, $tstflag);
 	print "cmd: $subcmd\n";

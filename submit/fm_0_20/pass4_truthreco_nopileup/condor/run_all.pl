@@ -20,6 +20,7 @@ if ($#ARGV < 0)
 {
     print "usage: run_all.pl <number of jobs>\n";
     print "parameters:\n";
+    print "--overwrite : overwrite existing jobfiles\n";
     print "--build: <ana build>\n";
     print "--increment : submit jobs while processing running\n";
     print "--run: <runnumber>\n";
@@ -155,9 +156,10 @@ foreach my $segment (sort { $a <=> $b } keys %trackhash)
 	{
 	    $tstflag="--test";
 	}
-        elsif (defined $overwrite)
+
+	if (defined $overwrite)
 	{
-	    $tstflag="--overwrite";
+	    $tstflag = sprintf("%s --overwrite",$tstflag);
 	}
 	my $subcmd = sprintf("perl run_condor.pl %d %s %s %s %s %s %s %s %d %d %s", $outevents, $g4hithash{sprintf("%06d",$segment)}, $clusterhash{sprintf("%06d",$segment)}, $trackhash{sprintf("%06d",$segment)}, $truthhash{sprintf("%06d",$segment)}, $outfilename, $outdir, $build, $runnumber, $segment, $tstflag);
 	print "cmd: $subcmd\n";

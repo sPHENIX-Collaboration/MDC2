@@ -12,14 +12,16 @@ my $outevents = 0;
 my $inrunnumber=16;
 #my $outrunnumber=40;
 my $outrunnumber=$inrunnumber;
+my $overwrite;
 my $test;
 my $incremental;
 my $shared;
-GetOptions("test"=>\$test, "increment"=>\$incremental, "shared" => \$shared);
+GetOptions("overwrite"=>\$overwrite, "test"=>\$test, "increment"=>\$incremental, "shared" => \$shared);
 if ($#ARGV < 1)
 {
     print "usage: run_all.pl <number of jobs> <field: on/off>\n";
     print "parameters:\n";
+    print "--overwrite : overwrite existing jobfiles\n";
     print "--increment : submit jobs while processing running\n";
     print "--shared : submit jobs to shared pool\n";
     print "--test : dryrun - create jobfiles\n";
@@ -92,6 +94,10 @@ while (my @res = $getfiles->fetchrow_array())
 	if (defined $test)
 	{
 	    $tstflag="--test";
+	}
+	if (defined $overwrite)
+	{
+	    $tstflag = sprintf("%s --overwrite",$tstflag);
 	}
 	my $subcmd = sprintf("perl run_condor.pl %d %s %s %s %d %d %s %s", $outevents, $lfn, $outfilename, $outdir, $outrunnumber, $segment, $field, $tstflag);
 	print "cmd: $subcmd\n";

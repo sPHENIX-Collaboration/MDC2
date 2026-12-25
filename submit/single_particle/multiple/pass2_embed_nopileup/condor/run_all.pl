@@ -11,13 +11,15 @@ use DBI;
 my $outevents = 0;
 my $runnumber = 7;
 my $nparticle=10;
+my $overwrite;
 my $test;
 my $incremental;
-GetOptions("test"=>\$test, "increment"=>\$incremental, "nparticle"=>\$nparticle);
+GetOptions("overwrite"=>\$overwrite, "test"=>\$test, "increment"=>\$incremental, "nparticle"=>\$nparticle);
 if ($#ARGV < 3)
 {
     print "usage: run_all.pl <number of jobs> <particle> <ptmin> <ptmax>\n";
     print "parameters:\n";
+    print "--overwrite : overwrite existing jobfiles\n";
     print "--increment : submit jobs while processing running\n";
     print "--nparticle : number of particles per event (default = 10)\n";
     print "--test : dryrun - create jobfiles\n";
@@ -101,6 +103,10 @@ while (my @res = $getfiles->fetchrow_array())
 	if (defined $test)
 	{
 	    $tstflag="--test";
+	}
+	if (defined $overwrite)
+	{
+	    $tstflag = sprintf("%s --overwrite",$tstflag);
 	}
 	my $subcmd = sprintf("perl run_condor.pl %d %s %d %d %d %s %s %d %d %s", $outevents, $particle, $ptmin, $ptmax, $nparticle, $lfn, $outdir, $runnumber, $segment, $tstflag);
 	print "cmd: $subcmd\n";

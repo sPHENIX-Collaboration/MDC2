@@ -11,13 +11,15 @@ use DBI;
 my $outevents = 0;
 my $runnumber = 63;
 my $particle = "upsilon";
+my $overwrite;
 my $test;
 my $incremental;
-GetOptions("test"=>\$test, "increment"=>\$incremental);
+GetOptions("overwrite"=>\$overwrite, "test"=>\$test, "increment"=>\$incremental);
 if ($#ARGV < 0)
 {
     print "usage: run_all.pl <number of jobs>\n";
     print "parameters:\n";
+    print "--overwrite : overwrite existing jobfiles\n";
     print "--increment : submit jobs while processing running\n";
     print "--test : dryrun - create jobfiles\n";
     exit(1);
@@ -105,6 +107,10 @@ while (my @res = $getfiles->fetchrow_array())
 	    $tstflag="--test";
 	}
 	my $calooutfilename = sprintf("DST_CALO_CLUSTER_single_%s-%010d-%05d.root",$particle,$runnumber,$segment);
+	if (defined $overwrite)
+	{
+	    $tstflag = sprintf("%s --overwrite",$tstflag);
+	}
 	my $subcmd = sprintf("perl run_condor.pl %d %s %s  %s %s %s %d %d %s", $outevents, $particle, $lfn, $calooutfilename, $outdir[0], $outdir[1],$runnumber, $segment, $tstflag);
 	print "cmd: $subcmd\n";
 	system($subcmd);

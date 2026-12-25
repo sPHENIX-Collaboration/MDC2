@@ -26,7 +26,7 @@ if ($#ARGV < 0)
     print "--build: <ana build>\n";
     print "--increment : submit jobs while processing running\n";
     print "--memory : memory requirement with unit (MB)\n";
-    print "--overwrite : overwrite existing job files\n";
+    print "--overwrite : overwrite existing jobfiles\n";
     print "--pileup : collision rate (with unit kHz)\n";
     print "--run: <runnumber>\n";
     print "--system: <AuAu or OO>\n";
@@ -207,9 +207,10 @@ while (my @res = $getfiles->fetchrow_array())
 	{
 	    $tstflag = sprintf("%s %s",$tstflag,$memory);
 	}
+
 	if (defined $overwrite)
 	{
-	    $tstflag= sprintf("%s --overwrite", $tstflag)
+	    $tstflag = sprintf("%s --overwrite",$tstflag);
 	}
 	my $subcmd = sprintf("perl run_condor.pl %d %s %s %s %s %s %s %d %d %s", $outevents, $lfn, $bkglistfile, $outdir, $build, $pileup, $system, $runnumber, $segment, $tstflag);
 	print "cmd: $subcmd\n";

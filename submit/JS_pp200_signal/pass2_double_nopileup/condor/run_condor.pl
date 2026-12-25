@@ -17,7 +17,7 @@ if ($#ARGV < 13)
     print "usage: run_condor.pl <events> <jettrigger> <infile> <calo outfile>  <calo outdir> <global outfile> <global outdir>  <trk outdir> <build> <runnumber> <sequence> <enable_calo> <enable_mbd> <enable_trk>\n";
     print "options:\n";
     print "--memory: memory requirement\n";
-    print "--overwrite: overwrite existing job files\n";
+    print "--overwrite : overwrite existing jobfiles\n";
     print "--priority : job priority\n";
     print "--test: testmode - no condor submission\n";
     exit(-2);
@@ -82,7 +82,7 @@ if (-f $jobfile)
 {
     if (defined $overwrite)
     {
-	print "rerunning  $jobfile\n";
+	print "overwriting $jobfile\n";
     }
     else
     {

@@ -25,7 +25,7 @@ if ($#ARGV < 0)
     print "--build: <ana build>\n";
     print "--increment : submit jobs while processing running\n";
     print "--memory : memory requirement with unit (MB)\n";
-    print "--overwrite : overwrite eisting output\n";
+    print "--overwrite : overwrite existing jobfiles\n";
     print "--run: <runnumber>\n";
     print "--shared : submit jobs to shared pool\n";
     print "--test : dryrun - create jobfiles\n";
@@ -175,7 +175,8 @@ foreach my $segment (sort { $a <=> $b } keys %trackhash)
 	{
 	    $tstflag = sprintf("%s %s",$tstflag,$memory);
 	}
-        if (defined $overwrite)
+
+	if (defined $overwrite)
 	{
 	    $tstflag = sprintf("%s --overwrite",$tstflag);
 	}

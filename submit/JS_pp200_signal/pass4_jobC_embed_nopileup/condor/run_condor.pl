@@ -60,12 +60,12 @@ if (-f $jobfile)
 {
     if (defined $overwrite)
     {
-	print "jobfile $jobfile exists, overwriting it\n";
+	print "overwriting $jobfile\n";
     }
     else
     {
-      print "jobfile $jobfile exists, possible overlapping names\n";
-      exit(1);
+	print "jobfile $jobfile exists, possible overlapping names\n";
+	exit(1);
     }
 }
 my $condorlogfile = sprintf("%s/condor_%s.log",$condorlogdir,$suffix);

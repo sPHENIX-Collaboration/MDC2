@@ -34,7 +34,7 @@ if ($#ARGV < 1)
     print "--build: <ana build>\n";
     print "--increment : submit jobs while processing running\n";
     print "--memory : memory requirement with unit (MB)\n";
-    print "--overwrite : overwrite exiting jobfiles\n";
+    print "--overwrite : overwrite existing jobfiles\n";
     print "--pileup : collision rate (with unit, kHz, MHz)\n";
     print "--run: <runnumber>\n";
     print "--shared : submit jobs to shared pool\n";
@@ -207,13 +207,14 @@ foreach my $segment (sort { $a <=> $b } keys %trackhash)
 	{
 	    $tstflag=sprintf("%s %s",$tstflag,$memory);
 	}
-        if (defined $overwrite)
-	{
-	    $tstflag= sprintf("%s --overwrite",$tstflag);
-	}
+
 	if (defined $priority)
 	{
 	    $tstflag = sprintf("%s --priority %s",$tstflag, $priority);
+	}
+	if (defined $overwrite)
+	{
+	    $tstflag = sprintf("%s --overwrite",$tstflag);
 	}
 	my $subcmd = sprintf("perl run_condor.pl %d %s %s %s %s %s %s %s %s %d %d %s", $outevents, $jettrigger, $g4hithash{sprintf("%06d",$segment)}, $clusterhash{sprintf("%06d",$segment)}, $trackhash{sprintf("%06d",$segment)}, $truthhash{sprintf("%06d",$segment)}, $outfilename, $outdir, $build, $runnumber, $segment, $tstflag);
 	print "cmd: $subcmd\n";

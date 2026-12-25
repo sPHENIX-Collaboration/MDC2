@@ -15,7 +15,7 @@ if ($#ARGV < 6)
     print "usage: run_condor.pl <events> <bbcepd infile> <outfile> <outdir> <build> <runnumber> <sequence>\n";
     print "options:\n";
     print "--memory: memory requirement\n";
-    print "--overwrite: overwrite existing job files\n";
+    print "--overwrite : overwrite existing jobfiles\n";
     print "--test: testmode - no condor submission\n";
     exit(-2);
 }
@@ -54,7 +54,7 @@ if (-f $jobfile)
 {
     if (defined $overwrite)
     {
-	print "rerunning  $jobfile\n";
+	print "overwriting $jobfile\n";
     }
     else
     {

@@ -10,13 +10,15 @@ use DBI;
 
 my $outevents = 0;
 my $runnumber = 3;
+my $overwrite;
 my $test;
 my $incremental;
-GetOptions("test"=>\$test, "increment"=>\$incremental);
+GetOptions("overwrite"=>\$overwrite, "test"=>\$test, "increment"=>\$incremental);
 if ($#ARGV < 0)
 {
     print "usage: run_all.pl <number of jobs>\n";
     print "parameters:\n";
+    print "--overwrite : overwrite existing jobfiles\n";
     print "--increment : submit jobs while processing running\n";
     print "--test : dryrun - create jobfiles\n";
     exit(1);
@@ -103,6 +105,10 @@ foreach my $segment (sort { $a <=> $b } keys %trkhash)
 	if (defined $test)
 	{
 	    $tstflag="--test";
+	}
+	if (defined $overwrite)
+	{
+	    $tstflag = sprintf("%s --overwrite",$tstflag);
 	}
 	my $subcmd = sprintf("perl run_condor.pl %d %s %s %s %d %d %s", $outevents, $lfn, $truthhash{sprintf("%05d",$segment)}, $outdir, $runnumber, $segment, $tstflag);
 	print "cmd: $subcmd\n";

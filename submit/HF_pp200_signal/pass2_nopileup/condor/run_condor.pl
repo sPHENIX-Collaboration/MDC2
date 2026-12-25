@@ -15,7 +15,7 @@ if ($#ARGV < 9)
     print "usage: run_condor.pl <events> <quarkfilter> <infile> <calo outfile>  <calo outdir> <global outfile> <global outdir> <trk outdir> <runnumber> <sequence>\n";
     print "options:\n";
     print "--memory: memory requirement\n";
-    print "-overwrite: overwrite existing files\n";
+    print "--overwrite : overwrite existing jobfiles\n";
     print "-test: testmode - no condor submission\n";
     exit(-2);
 }
@@ -57,7 +57,7 @@ if (-f $jobfile)
 {
     if (defined $overwrite)
     {
-	print "jobfile $jobfile exists, overwriting it\n";
+	print "overwriting $jobfile\n";
     }
     else
     {

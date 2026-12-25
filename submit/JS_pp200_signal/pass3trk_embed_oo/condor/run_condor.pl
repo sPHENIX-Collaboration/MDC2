@@ -16,7 +16,7 @@ if ($#ARGV < 9)
     print "usage: run_condor.pl <events> <jettrigger> <trk infile> <truth infile> <outdir> <build> <runnumber> <sequence> <fm range> <pileup>\n";
     print "options:\n";
     print "--memory: memory requirement\n";
-    print "--overwrite : overwrite exiting jobfiles\n";
+    print "--overwrite : overwrite existing jobfiles\n";
     print "--priority : job priority\n";
     print "-test: testmode - no condor submission\n";
     exit(-2);
@@ -59,12 +59,12 @@ if (-f $jobfile)
 {
     if (defined $overwrite)
     {
-	print "jobfile $jobfile exists, overwriting it\n";
+	print "overwriting $jobfile\n";
     }
     else
     {
-      print "jobfile $jobfile exists, possible overlapping names\n";
-      exit(1);
+	print "jobfile $jobfile exists, possible overlapping names\n";
+	exit(1);
     }
 }
 my $condorlogfile = sprintf("%s/condor_%s.log",$condorlogdir,$suffix);

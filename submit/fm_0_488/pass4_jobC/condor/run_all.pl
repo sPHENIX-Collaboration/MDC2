@@ -22,7 +22,7 @@ if ($#ARGV < 0)
     print "parameters:\n";
     print "--increment : submit jobs while processing running\n";
     print "--shared : submit jobs to shared pool\n";
-    print "--overwrite : overwrite existing jobfiles and restart\n";
+    print "--overwrite : overwrite existing jobfiles\n";
     print "--test : dryrun - create jobfiles\n";
     exit(1);
 }
@@ -124,7 +124,8 @@ foreach my $segment (sort { $a <=> $b } keys %trkhash)
 	{
 	    $tstflag="--test";
 	}
-        elsif (defined $overwrite)
+
+	if (defined $overwrite)
 	{
 	    $tstflag = sprintf("%s --overwrite",$tstflag);
 	}

@@ -7,13 +7,15 @@ use File::Path;
 use File::Basename;
 
 my $memory = sprintf("4000MB");
+my $overwrite;
 my $test;
 my $baseprio = 55;
-GetOptions("memory:s"=>\$memory, "priority:i"=>\$baseprio, "test"=>\$test);
+GetOptions("overwrite"=>\$overwrite, "memory:s"=>\$memory, "priority:i"=>\$baseprio, "test"=>\$test);
 if ($#ARGV < 7)
 {
     print "usage: run_condor.pl <events> <particle> <ptmin> <ptmax> <infile> <outfile> <outdir> <runnumber> <sequence>\n";
     print "options:\n";
+    print "--overwrite : overwrite existing jobfiles\n";
     print "--memory: memory requirement\n";
     print "--priority : condor priority\n";
     print "-test: testmode - no condor submission\n";
@@ -53,8 +55,15 @@ if (! -d $condorlogdir)
 my $jobfile = sprintf("%s/condor%s.job",$logdir,$suffix);
 if (-f $jobfile)
 {
-    print "jobfile $jobfile exists, possible overlapping names\n";
-    exit(1);
+    if (defined $overwrite)
+    {
+	print "overwriting $jobfile\n";
+    }
+    else
+    {
+	print "jobfile $jobfile exists, possible overlapping names\n";
+	exit(1);
+    }
 }
 my $condorlogfile = sprintf("%s/condor%s.log",$condorlogdir,$suffix);
 if (-f $condorlogfile)

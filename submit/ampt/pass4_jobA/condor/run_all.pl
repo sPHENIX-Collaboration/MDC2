@@ -24,7 +24,7 @@ if ($#ARGV < 0)
     print "--build: <ana build>\n";
     print "--events: <events to process, default 0=all>\n";
     print "--increment : submit jobs while processing running\n";
-    print "--overwrite : overwrite existing job files\n";
+    print "--overwrite : overwrite existing jobfiles\n";
     print "--pileup : collision rate (with unit kHz)\n";
     print "--run: <runnumber>\n";
     print "--system: <AuAu or OO>\n";
@@ -126,6 +126,7 @@ while (my @res = $getfiles->fetchrow_array())
 	{
 	    $tstflag = sprintf("%s --memory %s",$tstflag,$memory)
 	}
+
 	if (defined $overwrite)
 	{
 	    $tstflag = sprintf("%s --overwrite",$tstflag);

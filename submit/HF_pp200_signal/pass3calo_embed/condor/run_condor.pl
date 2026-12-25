@@ -7,13 +7,15 @@ use File::Path;
 use File::Basename;
 
 my $memory = sprintf("2048MB");
+my $overwrite;
 my $test;
-GetOptions("memory:s"=>\$memory, "test"=>\$test);
+GetOptions("overwrite"=>\$overwrite, "memory:s"=>\$memory, "test"=>\$test);
 if ($#ARGV < 7)
 {
     print "# of args to low, saw $#ARGV, need 6\n";
     print "usage: run_condor.pl <events>  <quarkfilter> <g4hit infile> <outfile> <outdir> <runnumber> <sequence> <fm range>\n";
     print "options:\n";
+    print "--overwrite : overwrite existing jobfiles\n";
     print "--memory: memory requirement\n";
     print "-test: testmode - no condor submission\n";
     exit(-2);
@@ -46,8 +48,15 @@ mkpath($condorlogdir);
 my $jobfile = sprintf("%s/condor%s.job",$logdir,$suffix);
 if (-f $jobfile)
 {
-    print "jobfile $jobfile exists, possible overlapping names\n";
-    exit(1);
+    if (defined $overwrite)
+    {
+	print "overwriting $jobfile\n";
+    }
+    else
+    {
+	print "jobfile $jobfile exists, possible overlapping names\n";
+	exit(1);
+    }
 }
 my $condorlogfile = sprintf("%s/condor%s.log",$condorlogdir,$suffix);
 if (-f $condorlogfile)
