@@ -28,8 +28,8 @@ R__LOAD_LIBRARY(libfun4allutils.so)
 //________________________________________________________________________________________________
 int Fun4All_G4_sPHENIX_jobA(
   const int nEvents = 0,
-  const std::string &inputFile = "DST_TRKR_CLUSTER_pythia8_Jet10_sHijing_0_20fm_50kHz_bkg_0_20fm-0000000019-00000.root",
-  const std::string &outputFile = "DST_TRACKSEEDS_pythia8_Jet10_sHijing_0_20fm_50kHz_bkg_0_20fm-0000000019-00000.root",
+  const std::string &inputFile = "DST_TRKR_HITS_pythia8_Jet10_sHijing_0_20fm_26kHz_bkg_0_20fm-0000000030-00000.root",
+  const std::string &outputFile = "DST_TRACKSEEDS_pythia8_Jet10_sHijing_0_20fm_26kHz_bkg_0_20fm-0000000030-00000.root",
   const std::string &outdir = ".",
   const std::string &cdbtag = "MDC2",
   const std::string &gitcommit = "none")
