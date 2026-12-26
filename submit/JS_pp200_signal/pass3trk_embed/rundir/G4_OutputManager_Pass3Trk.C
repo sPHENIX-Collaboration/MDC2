@@ -26,7 +26,7 @@ void CreateDstOutput(int runnumber, int segment, const std::string &jettrigger,
   auto *se = Fun4AllServer::instance();
 
   std::string suffix = std::format("_pythia8_{}_sHijing_{}_{}_bkg_{}-{:010d}-{:06d}.root",
-				   fmrange, jettrigger, fmrange, pileup, runnumber, segment);
+				   jettrigger, fmrange, pileup, fmrange, runnumber, segment);
   std::string FullOutFile = "DST_TRUTH" + suffix;
   Fun4AllOutputManager *out = new Fun4AllDstOutputManager("TRUTHOUT", FullOutFile);
   AddCommonNodes(out);
