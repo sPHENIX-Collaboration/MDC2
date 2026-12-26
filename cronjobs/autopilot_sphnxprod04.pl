@@ -3,8 +3,6 @@
 use strict;
 use warnings;
 use Cwd;
-use FindBin qw($RealBin);
-use IO::Handle;
 
 sub ncondorjobs;
 sub condorcheck;
@@ -20,13 +18,6 @@ if (-f $tagfile)
 }
 my $tagfiletouch = sprintf("touch %s",$tagfile);
 system($tagfiletouch);
-
-# Only replace the log after the running-instance check has passed.
-my $logfile = sprintf("%s/autopilot_%s.log",$RealBin,$hostname);
-open STDOUT, '>', $logfile or die "Cannot open $logfile: $!";
-open STDERR, '>&', \*STDOUT or die "Cannot redirect stderr: $!";
-STDOUT->autoflush(1);
-
 my $nsubmit = 20000;
 my $nsafejobs = 200000;
 
