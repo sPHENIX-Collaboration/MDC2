@@ -415,7 +415,6 @@ sub condorcheck()
     if ($numjobs >= $nsafejobs)
     {
 	print "Number of condor jobs $numjobs exceeds safe limit of $nsafejobs\n";
-        unlink $tagfile;
 	print "all done\n";
 	exit(0);
     }
