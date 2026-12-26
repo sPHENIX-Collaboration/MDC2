@@ -10,13 +10,7 @@ sub condorcheck;
 my $submittopdir = "/sphenix/u/sphnxpro/MDC2/submit";
 my $thishost=`hostname -s`;
 chomp $thishost;
-my $tagfile = sprintf("%s/autopilot_%s.run",$submittopdir,$thishost);
-if (-f $tagfile)
-{
-    exit 0;
-}
-my $tagfiletouch = sprintf("touch %s",$tagfile);
-system($tagfiletouch);
+
 my $nsubmit = 2000;
 my $nsafejobs = 40000;
 
@@ -353,7 +347,6 @@ foreach my $subdir ( sort keys %submitdir)
 	system($submitcmd);
     }
 }
-unlink $tagfile;
 print "all done\n";
 
 sub ncondorjobs()
@@ -375,7 +368,6 @@ sub condorcheck()
     if ($numjobs >= $nsafejobs)
     {
 	print "Number of condor jobs $numjobs exceeds safe limit of $nsafejobs\n";
-        unlink $tagfile;
 	print "all done\n";
 	exit(0);
     }
