@@ -11,13 +11,14 @@ my $submittopdir = "/sphenix/u/sphnxpro/MDC2/submit";
 
 my $hostname = `hostname -s`;
 chomp $hostname;
-my $tagfile = sprintf("%s/autopilot_%s.run",$submittopdir,$hostname);
-if (-f $tagfile)
-{
-    exit 0;
-}
-my $tagfiletouch = sprintf("touch %s",$tagfile);
-system($tagfiletouch);
+#my $tagfile = sprintf("%s/autopilot_%s.run",$submittopdir,$hostname);
+#if (-f $tagfile)
+#{
+#    exit 0;
+#}
+#my $tagfiletouch = sprintf("touch %s",$tagfile);
+#system($tagfiletouch);
+
 my $nsubmit = 20000;
 my $nsafejobs = 200000;
 
@@ -395,7 +396,7 @@ foreach my $subdir ( keys %submitdir)
 	system($submitcmd);
     }
 }
-unlink $tagfile;
+#unlink $tagfile;
 print "all done\n";
 
 sub ncondorjobs()
