@@ -2,10 +2,29 @@
 
 use strict;
 use warnings;
+use FindBin qw($RealBin);
+use IO::Handle;
 
 sub dir_is_empty;
 
 my $submitdir = "/sphenix/u/sphnxpro/MDC2/submit";
+
+my $hostname = `hostname -s`;
+chomp $hostname;
+my $tagfile = sprintf("%s/rsynclogs_%s.run",$RealBin,$hostname);
+if (-f $tagfile)
+{
+    exit 0;
+}
+my $tagfiletouch = sprintf("touch %s",$tagfile);
+system($tagfiletouch);
+
+# Only replace the log after the running-instance check has passed.
+my $logfile = sprintf("%s/rsync_condorlogs_%s.log",$RealBin,$hostname);
+open STDOUT, '>', $logfile or die "Cannot open $logfile: $!";
+open STDERR, '>&', \*STDOUT or die "Cannot redirect stderr: $!";
+STDOUT->autoflush(1);
+
 my %condorlogs = ();
 my @fmrange = ();
 push(@fmrange,"ampt");
@@ -146,6 +165,7 @@ foreach my $condorlogdir (sort keys %condorlogs)
     }
 }
 print "all done\n";
+unlink $tagfile;
 
 sub dir_is_empty
 {
