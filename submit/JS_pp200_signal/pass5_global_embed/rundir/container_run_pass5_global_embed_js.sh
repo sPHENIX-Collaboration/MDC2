@@ -10,20 +10,6 @@ this_script=`readlink -f $this_script`
 this_dir=`dirname $this_script`
 echo running: $this_script $*
 
-# $9: fm range
-# $10: pileup
-# $11: git commit id (appended by the wrapper)
-echo arg9 \(fm range\): ${9}
-echo arg10 \(pileup\): ${10}
-
-this_gitcommitid=${11}
-
-anabuild=${6}
-source /opt/sphenix/core/bin/sphenix_setup.sh -n $anabuild
-
-
-cdbtag=MDC2_$anabuild
-
 # arguments
 # $1: number of events
 # $2: tracks input file
@@ -33,9 +19,10 @@ cdbtag=MDC2_$anabuild
 # $6: build
 # $7: run number
 # $8: sequence
+# $9: fm range
+# $10: pileup
+# $11: git commit id (appended by the wrapper)
 
-echo 'here comes your environment'
-printenv
 echo arg1 \(events\) : $1
 echo arg2 \(tracks file\): $2
 echo arg3 \(mbd/epd file\): $3
@@ -45,7 +32,20 @@ echo arg6 \(build\): $6
 echo arg7 \(runnumber\): $7
 echo arg8 \(sequence\): $8
 echo cdbtag: $cdbtag
-echo git commit id : ${this_gitcommitid}
+echo arg9 \(fm range\): ${9}
+echo arg10 \(pileup\): ${10}
+echo arg11 :  \(git commit id\): ${11}
+
+anabuild=${6}
+source /opt/sphenix/core/bin/sphenix_setup.sh -n $anabuild
+
+
+cdbtag=MDC2_$anabuild
+echo cdbtag: $cdbtag
+
+
+echo 'here comes your environment'
+printenv
 
 if [[ ! -z "$_CONDOR_SCRATCH_DIR" && -d $_CONDOR_SCRATCH_DIR ]]
 then
@@ -67,10 +67,11 @@ fi
 runnumber=$(printf "%010d" $7)
 sequence=$(printf "%06d" $8)
 
-echo running root.exe -q -b Fun4All_G4_Global.C\($1,\"$2\",\"$3\",\"$4\",\"$5\",\"$cdbtag\",\"$this_gitcommitid\"\)
-root.exe -q -b  Fun4All_G4_Global.C\($1,\"$2\",\"$3\",\"$4\",\"$5\",\"$cdbtag\",\"$this_gitcommitid\"\)
+echo running root.exe -q -b Fun4All_G4_Global.C\($1,\"$2\",\"$3\",\"$4\",\"$5\",\"$cdbtag\",\"${11}\"\)
+root.exe -q -b  Fun4All_G4_Global.C\($1,\"$2\",\"$3\",\"$4\",\"$5\",\"$cdbtag\",\"${11}\"\)
 status=$?
 if [ "$status" -ne 0 ]; then
+    echo "container script failed with $status"
     exit "$status"
 fi
 
