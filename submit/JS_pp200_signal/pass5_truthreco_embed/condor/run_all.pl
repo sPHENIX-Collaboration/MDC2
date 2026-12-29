@@ -22,10 +22,9 @@ my $outevents = 0;
 my $overwrite;
 my $pileup;
 my $runnumber;
-my $shared;
 my $priority = 100;
 my $test;
-GetOptions("build:s" => \$build, "fm:s" =>\$fm, "increment"=>\$incremental, "overwrite"=> \$overwrite, "pileup:s" => \$pileup, "run:i" =>\$runnumber, "shared" => \$shared, "test"=>\$test, "priority:i"=>\$priority);
+GetOptions("build:s" => \$build, "fm:s" =>\$fm, "increment"=>\$incremental, "overwrite"=> \$overwrite, "pileup:s" => \$pileup, "run:i" =>\$runnumber, "test"=>\$test, "priority:i"=>\$priority);
 if ($#ARGV < 1)
 {
     print "usage: run_all.pl <number of jobs> <\"Eta3\", \"Eta8\", \"Jet3\", \"Jet5\", \"Jet8\", \"Jet10\", \"Jet12\", \"Jet15\", \"Jet20\", \"Jet30\", \"Jet40\", \"Jet50\", \"Jet60\", \"Jet70\", \"Jet80\", \"PhotonJet\", \"PhotonJet3\", \"PhotonJet5\", \"PhotonJet10\", \"PhotonJet20\", \"Detroit\" production>\n";
@@ -234,10 +233,6 @@ $chkfile->finish();
 $dbh->disconnect;
 
 my $jobfile = sprintf("condor.job");
-if (defined $shared)
-{
- $jobfile = sprintf("condor.job.shared");
-}
 if (-f $condorlistfile)
 {
     if (defined $test)
