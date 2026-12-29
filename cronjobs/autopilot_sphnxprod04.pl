@@ -93,7 +93,7 @@ my %submitdir = (
     "Herwig/pass3_global_nopileup/condor" => ("--build ana.593 --run 28 --priority 100000"),
     "Herwig/pass2jet_nopileup/condor" => ("--build ana.593 --run 28 --priority 100000"),
     "Herwig/pass2_nopileup/condor" => ("--build ana.593 --disable_trk --run 28 --priority 100000"),
-    "Herwig/pass1/condor" => ("--build ana.593 --run 28 --priority 100000 --segments 1"),
+#    "Herwig/pass1/condor" => ("--build ana.593 --run 28 --priority 100000 --segments 1"),
 
     # Herwig with pileup
 #    "Herwig/pass2/condor" => ("--build ana.586 --run 29 --pileup 200kHz"),
@@ -184,8 +184,8 @@ my %submitdir = (
     "JS_pp200_signal/pass3calo_embed/condor" => ("--build ana.593 --fm 0_20fm pileup --priority 200000 --run 30"),
     "JS_pp200_signal/pass3_bbcepd_embed/condor" => ("--build ana.593 --fm 0_20fm pileup --priority 200000 --run 30"),
     "JS_pp200_signal/pass3trk_embed/condor" => ("--build ana.593 --fm 0_20fm pileup --priority 200000 --run 30"),
-#    "JS_pp200_signal/pass4_jobA_embed/condor" => (""),
-#    "JS_pp200_signal/pass4_jobC_embed/condor" => (""),
+    "JS_pp200_signal/pass4_jobA_embed/condor" => ("--build ana.593 --fm 0_20fm pileup --priority 200000 --run 30"),
+    "JS_pp200_signal/pass4_jobC_embed/condor" => ("--build ana.593 --fm 0_20fm pileup --priority 200000 --run 30"),
 #    "JS_pp200_signal/pass5_global_embed/condor" => (""),
 #    "JS_pp200_signal/pass5_truthreco_embed/condor" => ("")
 
