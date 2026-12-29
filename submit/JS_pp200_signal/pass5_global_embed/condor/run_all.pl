@@ -20,13 +20,11 @@ my $fm = "0_20fm";
 my $incremental;
 my $outevents = 0;
 my $overwrite;
-my $phenix;
 my $pileup;
 my $runnumber;
-my $shared;
 my $priority = 100;
 my $test;
-GetOptions("build:s" => \$build, "fm:s" =>\$fm, "increment"=>\$incremental, "overwrite"=> \$overwrite, "phenix" => \$phenix, "pileup:s" => \$pileup, "run:i" =>\$runnumber, "shared" => \$shared, "test"=>\$test, "priority:i"=>\$priority);
+GetOptions("build:s" => \$build, "fm:s" =>\$fm, "increment"=>\$incremental, "overwrite"=> \$overwrite, "pileup:s" => \$pileup, "run:i" =>\$runnumber, "test"=>\$test, "priority:i"=>\$priority);
 if ($#ARGV < 1)
 {
     print "usage: run_all.pl <number of jobs> <\"Eta3\", \"Eta8\", \"Jet3\", \"Jet5\", \"Jet8\", \"Jet10\", \"Jet12\", \"Jet15\", \"Jet20\", \"Jet30\", \"Jet40\", \"Jet50\", \"Jet60\", \"Jet70\", \"Jet80\", \"PhotonJet\", \"PhotonJet3\", \"PhotonJet5\", \"PhotonJet10\", \"PhotonJet20\", \"Detroit\" production>\n";
@@ -35,7 +33,6 @@ if ($#ARGV < 1)
     print "--fm : fermi range for embedding\n";
     print "--increment : submit jobs while processing running\n";
     print "--overwrite : overwrite existing jobfiles\n";
-    print "--phenix : submit using condor.job.phenix\n";
     print "--pileup : collision rate (with unit kHz)\n";
     print "--run: <runnumber>\n";
     print "--priority : job priority\n";
@@ -202,14 +199,6 @@ $chkfile->finish();
 $dbh->disconnect;
 
 my $jobfile = sprintf("condor.job");
-if (defined $shared)
-{
- $jobfile = sprintf("condor.job.shared");
-}
-if (defined $phenix)
-{
- $jobfile = sprintf("condor.job.phenix");
-}
 if (! -f $jobfile)
 {
     print "could not find $jobfile\n";
