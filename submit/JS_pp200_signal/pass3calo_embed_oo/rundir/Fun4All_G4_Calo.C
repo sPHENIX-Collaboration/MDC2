@@ -162,7 +162,7 @@ void Fun4All_G4_Calo(
   unsigned int seed = PHRandomSeed();
   randGen.SetSeed(seed);
 
-  std::pair<int, int> pedestalrun = getCaloPedestalRun(2025); // select 2025
+  std::pair<int, int> pedestalrun = getCaloPedestalRun(2024); // select 2024 until; the calo group has made up their mind
   int sequence = randGen.Integer(pedestalrun.second);
 
   std::string pedestalname = std::format("pedestal-{:08}-{:05}.root",pedestalrun.first, sequence);
